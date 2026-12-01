@@ -243,7 +243,7 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
 .cmp-reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1);
   transition-delay: calc(var(--k, 0) * 140ms); }
 .companion.awake .cmp-reveal { opacity: 1; transform: none; }
-.cmp-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+.cmp-card { flex: none; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
   background: color-mix(in srgb, var(--accent-soft) 22%, transparent); }
 .cmp-label { font: 500 11px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px;
   display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -253,6 +253,7 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
   background: linear-gradient(90deg, var(--accent), var(--tool)); transition: transform .35s ease-out; }
 .cmp-stats { margin: 8px 0 0; color: var(--muted); font: 500 12px var(--font-mono); font-variant-numeric: tabular-nums; }
 .cmp-stats b { color: var(--ink); }
+.cmp-map { flex: 0 1 auto; min-height: 96px; overflow-y: auto; position: relative; scrollbar-width: thin; overscroll-behavior: contain; }
 .cmp-map ol { list-style: none; margin: 0; padding: 0; }
 .cmp-sec { position: relative; padding: 0 0 10px 24px; }
 .cmp-sec::before, .cmp-sec::after { content: ""; position: absolute; left: 5px; top: 17px; bottom: -3px; width: 2px; border-radius: 2px; }
@@ -279,7 +280,7 @@ footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
 .cmp-sub a.here { color: var(--ink); background: var(--accent-soft); }
 .cmp-sub a.here::before { content: "●"; color: var(--accent); }
 .cmp-sub a:hover { color: var(--accent); }
-.cmp-terms { display: flex; flex-direction: column; min-height: 120px; flex: 1 1 auto; }
+.cmp-terms { display: flex; flex-direction: column; flex: 1 1 200px; min-height: 200px; }
 .cmp-empty { margin: 0; color: var(--muted); font-style: italic; }
 .cmp-chips { list-style: none; margin: 0; padding: 0 2px 2px 0; display: flex; flex-wrap: wrap; gap: 5px; overflow-y: auto; min-height: 0;
   scrollbar-width: thin; }
@@ -620,6 +621,19 @@ window.addEventListener("load", openToHash);
     });
   }
 
+  var lastCur = null;
+  function showCurrent(cur) {
+    if (!map || cur === lastCur) return;
+    lastCur = cur;
+    function fit() {
+      var li = secs[Math.max(cur, 0)].li, top = li.offsetTop, h = map.clientHeight;
+      if (map.scrollHeight <= h) return;
+      var a = li.firstChild, end = top + a.offsetHeight + 24;
+      if (top < map.scrollTop + 28 || end > map.scrollTop + h)
+        map.scrollTo({ top: Math.max(0, top - h / 4), behavior: still.matches ? 'auto' : 'smooth' });
+    }
+    fit(); setTimeout(fit, 550);  // again once the opening sub-list has settled
+  }
   var queued = false, awake = false;
   var ready = false;  // terms start flying once the panel has faded in
   function wake() {
@@ -643,6 +657,7 @@ window.addEventListener("load", openToHash);
       var tops = secs.map(function (s) { return s.h.getBoundingClientRect().top; });
       var cur = -1;
       tops.forEach(function (t, i) { if (t < line) cur = i; });
+      showCurrent(cur);
       secs.forEach(function (s, i) {
         var end = i + 1 < secs.length ? tops[i + 1] : pr.bottom;
         var sp = i < cur ? 1 : i > cur ? 0 : Math.min(1, Math.max(0, (line - tops[i]) / Math.max(1, end - tops[i])));
