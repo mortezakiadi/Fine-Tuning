@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Fine-tuning LLMs on one GPU: my notes on Daniel Voigt Godoy&#x27;s hands-on guide</title>
+<meta name="description" content="Fine-tuning LLMs on one GPU: my notes on Daniel Voigt Godoy&#x27;s hands-on guide">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a lab notebook. Fixed index rail on the left, one long column of
+   scenario entries on the right; every diagram sits on a white "sheet". */
+:root {
+  --paper: #f3f5f7;
+  --sheet: #ffffff;
+  --ink: #141a22;
+  --muted: #56606d;
+  --line: #d5dbe2;
+  --accent: #1d4ed8;
+  --accent-soft: #e3eafc;
+  --mark: #b45309;
+  --mark-soft: #fdf0dc;
+  --tool: #0f766e;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1318; --sheet: #ffffff; --ink: #e6eaef; --muted: #9aa5b1; --line: #2a323c;
+    --accent: #8fb0ff; --accent-soft: #1b2741; --mark: #f2b366; --mark-soft: #33261a; --tool: #5eead4; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1318; --sheet: #ffffff; --ink: #e6eaef; --muted: #9aa5b1; --line: #2a323c;
+  --accent: #8fb0ff; --accent-soft: #1b2741; --mark: #f2b366; --mark-soft: #33261a; --tool: #5eead4; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--font-body); }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 0; }
+.rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 18px 40px 22px;
+  border-right: 1px solid var(--line); }
+.rail .brand { font: 600 18px/1.25 var(--font-display); margin: 0 0 18px; }
+.rail h3 { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); margin: 22px 0 8px; }
+.rail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rail a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--ink); text-decoration: none;
+  font-size: 14px; line-height: 1.35; }
+.rail a b { font: 500 12px var(--font-mono); color: var(--accent); margin-right: 6px; }
+.rail a:hover, .rail a.current { background: var(--accent-soft); }
+
+main { padding: 48px clamp(16px, 4vw, 56px) 80px; max-width: 1560px; min-width: 0; }
+.hero h1 { font: 700 clamp(32px, 4.4vw, 52px)/1.05 var(--font-display); margin: 0 0 14px; text-wrap: balance; }
+.hero .sub { font-size: 19px; color: var(--muted); max-width: 62ch; margin: 0 0 22px; }
+.hero .prose { max-width: 70ch; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+.stats li { font: 500 13px var(--font-mono); padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px;
+  font-variant-numeric: tabular-nums; }
+
+.part { margin: 64px 0 8px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.part h2 { font: 700 30px/1.15 var(--font-display); margin: 0 0 6px; }
+.part p { color: var(--muted); margin: 0; max-width: 70ch; }
+
+.entry { margin: 40px 0 0; padding: 32px 0 8px; border-top: 1px solid var(--line); }
+.entry-head { display: grid; gap: 8px; margin-bottom: 18px; }
+.tag { font: 500 13px var(--font-mono); color: var(--accent); }
+.deep .tag { color: var(--mark); }
+.entry h2 { font: 600 clamp(24px, 2.6vw, 32px)/1.2 var(--font-display); margin: 0; text-wrap: balance; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 12px var(--font-mono); background: var(--accent-soft); color: var(--accent);
+  padding: 3px 8px; border-radius: 4px; }
+
+.diagram { margin: 0 0 22px; position: relative; }
+.diagram .open { position: relative; display: block; width: 100%; padding: 14px; border: 1px solid var(--line);
+  background: var(--sheet); border-radius: 10px; cursor: zoom-in; }
+.diagram .open { overflow-x: auto; overflow-y: hidden; }
+.diagram img { display: block; height: auto; max-width: none; }
+.diagram .scrollnote { display: block; margin-top: 6px; font: 500 12px var(--font-mono); color: var(--muted); }
+.diagram .hint { position: absolute; right: 12px; bottom: 12px; font: 500 12px var(--font-mono);
+  background: #141a22; color: #fff; padding: 5px 9px; border-radius: 5px; opacity: .85; }
+
+.prose { max-width: 72ch; }
+.prose h3x { font: 600 19px/1.3 var(--font-display); margin: 26px 0 6px; letter-spacing: .01em; }
+.prose p, .prose li { margin: 0 0 10px; }
+.prose ul, .prose ol { padding-left: 22px; margin: 0 0 12px; }
+.prose code { font: 14px var(--font-mono); background: var(--mark-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.related { font-size: 14px; color: var(--muted); }
+footer { margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+
+
+.byline { font: 500 14px var(--font-mono); color: var(--muted); margin: -8px 0 18px; }
+.railnote { margin-top: 22px; font-size: 13px; }
+.rail li.notes a b { color: var(--mark); }
+.toc { margin: 0 0 22px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet-soft, transparent); max-width: 72ch; }
+.toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 28px; font-size: 14px; }
+.toc li { break-inside: avoid; margin: 2px 0; }
+.prose h3 { font: 600 22px/1.25 var(--font-display); margin: 44px 0 8px; padding-top: 14px; border-top: 1px dashed var(--line); text-wrap: balance; }
+.prose h3:first-child { margin-top: 8px; }
+.prose figure.diagram { margin: 16px 0 16px; max-width: none; }
+.prose { max-width: 980px; }
+.prose > p, .prose > ul, .prose > ol, .prose > blockquote { max-width: 72ch; }
+.prose blockquote { margin: 14px 0; padding: 10px 14px; border-left: 4px solid var(--mark); background: var(--mark-soft); border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 0; }
+.prose pre { max-width: 88ch; margin: 8px 0 14px 22px; padding: 12px 14px; background: #0f1720; color: #e6edf3; border-radius: 8px; overflow-x: auto; font: 13px/1.55 var(--font-mono); }
+.prose pre code { background: none; padding: 0; font: inherit; color: inherit; }
+.prose mark.kw-tool { background: none; color: var(--tool); font-weight: 600; }
+.prose pre.snippet .ln { display: block; min-height: 1.55em; white-space: pre; }
+.prose pre.snippet .tk { color: #7dd3fc; }
+.prose pre.snippet .tc { color: #8b949e; font-style: italic; }
+.prose pre.snippet .kl { background: rgba(250, 204, 21, .16); box-shadow: inset 3px 0 #facc15; margin: 0 -14px; padding: 0 14px; color: #fff3c4; }
+.prose pre.snippet .kl .tk { color: #fde68a; font-weight: 600; }
+.prose pre.snippet .kl .tc { color: #e5c76b; }
+.prose pre.snippet.numbered { counter-reset: kl; }
+.prose pre.snippet.numbered .ln { padding-left: 26px; }
+.prose pre.snippet.numbered .kl { position: relative; padding-left: 40px; }
+.prose pre.snippet.numbered .kl::before { counter-increment: kl; content: counter(kl); position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; border-radius: 50%; background: #facc15; color: #1e293b; font: 700 10px/16px var(--font-mono); text-align: center; }
+.legend mark { margin-right: 2px; }
+.prose table code { white-space: nowrap; }
+.prose table { border-collapse: collapse; margin: 10px 0 14px; font-size: 14.5px; max-width: 100%; }
+.prose th, .prose td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.prose thead th { background: var(--accent-soft); font-weight: 600; }
+/* colour-coded plugin tables: a row has the colour of the pod-spec field that triggers it */
+.prose table.plugmap td:first-child { padding-left: 16px; }
+.prose table.plugmap tr.g1 td { background: hsla(2, 80%, 55%, 0.18); }
+.prose table.plugmap tr.g1 td:first-child { box-shadow: inset 6px 0 0 hsl(2, 70%, 43%); padding-left: 16px; }
+.prose table.plugmap tr.g2 td { background: hsla(28, 90%, 55%, 0.2); }
+.prose table.plugmap tr.g2 td:first-child { box-shadow: inset 6px 0 0 hsl(28, 80%, 43%); padding-left: 16px; }
+.prose table.plugmap tr.g3 td { background: hsla(52, 95%, 50%, 0.24); }
+.prose table.plugmap tr.g3 td:first-child { box-shadow: inset 6px 0 0 hsl(52, 85%, 38%); padding-left: 16px; }
+.prose table.plugmap tr.g4 td { background: hsla(85, 70%, 50%, 0.22); }
+.prose table.plugmap tr.g4 td:first-child { box-shadow: inset 6px 0 0 hsl(85, 60%, 38%); padding-left: 16px; }
+.prose table.plugmap tr.g5 td { background: hsla(140, 60%, 45%, 0.2); }
+.prose table.plugmap tr.g5 td:first-child { box-shadow: inset 6px 0 0 hsl(140, 50%, 33%); padding-left: 16px; }
+.prose table.plugmap tr.g6 td { background: hsla(172, 70%, 42%, 0.2); }
+.prose table.plugmap tr.g6 td:first-child { box-shadow: inset 6px 0 0 hsl(172, 60%, 30%); padding-left: 16px; }
+.prose table.plugmap tr.g7 td { background: hsla(195, 85%, 50%, 0.2); }
+.prose table.plugmap tr.g7 td:first-child { box-shadow: inset 6px 0 0 hsl(195, 75%, 38%); padding-left: 16px; }
+.prose table.plugmap tr.g8 td { background: hsla(220, 80%, 58%, 0.2); }
+.prose table.plugmap tr.g8 td:first-child { box-shadow: inset 6px 0 0 hsl(220, 70%, 46%); padding-left: 16px; }
+.prose table.plugmap tr.g9 td { background: hsla(258, 65%, 62%, 0.2); }
+.prose table.plugmap tr.g9 td:first-child { box-shadow: inset 6px 0 0 hsl(258, 55%, 50%); padding-left: 16px; }
+.prose table.plugmap tr.g10 td { background: hsla(295, 65%, 58%, 0.2); }
+.prose table.plugmap tr.g10 td:first-child { box-shadow: inset 6px 0 0 hsl(295, 55%, 46%); padding-left: 16px; }
+.prose table.plugmap tr.g11 td { background: hsla(328, 85%, 58%, 0.2); }
+.prose table.plugmap tr.g11 td:first-child { box-shadow: inset 6px 0 0 hsl(328, 75%, 46%); padding-left: 16px; }
+.prose table.plugmap tr.g12 td { background: hsla(210, 12%, 50%, 0.24); }
+.prose table.plugmap tr.g12 td:first-child { box-shadow: inset 6px 0 0 hsl(210, 10%, 38%); padding-left: 16px; }
+.prose table.mini td:not(:first-child), .prose table.mini th:not(:first-child) { text-align: center; }
+.prose table.mini tr.sum td { font-weight: 600; background: rgba(127,127,127,.06); }
+.prose table.mini td.no { color: #b91c1c; font-weight: 600; }
+.prose table.mini td.yes { color: #15803d; font-weight: 600; }
+.prose div.anchor { scroll-margin-top: 80px; }
+.prose .acc-region { margin: 6px 0 14px; }
+.prose .acc-tools { display: flex; gap: 8px; justify-content: flex-end; margin: 4px 0 8px; }
+.prose .acc-tools button { font: 500 12.5px var(--font-body); padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--accent); cursor: pointer; }
+.prose .acc-tools button:hover { background: var(--accent-soft); }
+.prose details.acc { border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; background: rgba(127,127,127,.03); }
+.prose details.acc[open] { background: transparent; box-shadow: 0 1px 0 var(--line); }
+.prose details.acc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-weight: 600; }
+.prose details.acc > summary::-webkit-details-marker { display: none; }
+.prose details.acc > summary::after { content: "▸"; margin-left: auto; color: var(--accent); transition: transform .15s; }
+.prose details.acc[open] > summary::after { transform: rotate(90deg); }
+.prose details.acc > summary:hover { color: var(--accent); }
+.prose .acc-num { flex: none; min-width: 24px; height: 24px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; }
+.prose details.acc.gd { margin-top: 18px; border-style: dashed; }
+.prose details.acc.gd > summary .acc-title { text-transform: uppercase; letter-spacing: .08em; font-size: 12.5px; color: var(--accent); }
+.prose .acc-count { font-weight: 400; font-size: 13px; color: var(--muted); }
+.prose details.acc.gd .acc-body { padding-left: 16px; }
+.prose .acc-body { padding: 0 16px 10px 48px; }
+.prose details.acc.step .acc-body { padding-left: 16px; }
+.prose details.acc.step > summary .acc-title { font-weight: 600; }
+.prose .acc-body > p:first-child { margin-top: 0; }
+.prose mark.kw { background: none; color: var(--accent); font-weight: 600; }
+.prose mark.kw-act { background: var(--mark-soft); color: var(--mark); font-weight: 600; padding: 0 3px; border-radius: 3px; }
+.prose > p > strong:first-child, .prose blockquote > p > strong:first-child { font: 600 12px/1 var(--font-body); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-right: 4px; }
+.prose strong { color: var(--ink); }
+.key-legend { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+
+.post .tag { color: var(--mark); }
+.design .tag { color: var(--tool); }
+.rail li.design a b { color: var(--tool); }
+@media (max-width: 700px) { .toc ol { columns: 1; } }
+
+/* Full-screen viewer */
+.viewer { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; background: rgba(12,15,20,.94); }
+.viewer.on { display: flex; }
+.vbar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; color: #fff; flex-wrap: wrap; }
+.vbar .vt { flex: 1; min-width: 0; font: 600 16px var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vbar button, .vbar a { font: 500 13px var(--font-mono); color: #fff; background: #2a3340; border: 1px solid #3c4756;
+  border-radius: 6px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
+.vbar button:hover, .vbar a:hover { background: #3a4656; }
+.stage { position: relative; flex: 1; overflow: hidden; cursor: grab; touch-action: none; background: #fff; margin: 0 14px 14px; border-radius: 8px; }
+.stage.drag { cursor: grabbing; }
+.stage img { position: absolute; left: 0; top: 0; user-select: none; -webkit-user-drag: none; max-width: none; max-height: none; }
+.vhelp { color: #c9d1db; font: 12px var(--font-mono); padding: 0 14px 10px; }
+
+/* one page per entry */
+.entry-head .home { font: 500 13px var(--font-mono); text-decoration: none; }
+.entry-head h1 { font: 700 clamp(28px, 3.4vw, 42px)/1.1 var(--font-display); margin: 0; text-wrap: balance; }
+.entry { margin-top: 0; padding-top: 0; border-top: 0; }
+.toc .toc-h { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 2px 0 8px; }
+.toc ol { columns: 1; }
+.toc ol.sub { columns: 1; list-style: none; padding: 0; margin: 3px 0 8px; display: flex; flex-wrap: wrap; gap: 3px 0; font-size: 13.5px; }
+.toc ol.sub li { margin: 0; }
+.toc ol.sub li:not(:last-child)::after { content: "·"; color: var(--muted); margin: 0 8px; }
+.toc > ol > li { margin-top: 6px; font-weight: 600; }
+.toc ol.sub li { font-weight: 400; }
+.prose h4 { font: 600 18px/1.3 var(--font-display); margin: 30px 0 6px; text-wrap: balance; }
+.prose h4 + pre, .prose h4 + figure { margin-top: 8px; }
+.open-layout .prose pre { margin-left: 0; }
+.open-layout .prose blockquote { max-width: 72ch; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin: 56px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-weight: 600; }
+.rail .rail-toc { list-style: none; margin: 2px 0 8px 10px; padding: 0 0 0 10px; border-left: 2px solid var(--accent-soft); }
+.rail .rail-toc a { font-size: 13px; padding: 3px 6px; color: var(--muted); }
+.rail .rail-toc a:hover { color: var(--ink); }
+.cards { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.card { display: grid; gap: 6px; height: 100%; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none; background: rgba(127,127,127,.03); }
+.card:hover { border-color: var(--accent); background: var(--accent-soft); }
+.card .cnum { font: 500 12px var(--font-mono); color: var(--accent); }
+.card .ct { font: 600 18px/1.25 var(--font-display); }
+.card .cd { font-size: 14px; color: var(--muted); }
+.card .cm { font: 500 12px var(--font-mono); color: var(--muted); }
+#designs .card .cnum { color: var(--tool); }
+
+/* Reading companion: the empty right margin of an entry page. It fills in as you read:
+   a section map that lights up, and the key terms you scroll past "fly" over into it. */
+.companion { display: none; }
+@media (min-width: 1360px) {
+  .read-grid { display: grid; grid-template-columns: minmax(0, 980px) 280px; gap: 0 44px; align-items: start; }
+  .read-main { min-width: 0; }
+  .companion { display: block; position: sticky; top: 20px; }
+}
+.cmp { --tool-soft: color-mix(in srgb, var(--tool) 14%, transparent); display: flex; flex-direction: column; gap: 14px;
+  max-height: calc(100vh - 40px); font-size: 13px; line-height: 1.4; }
+.cmp-reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1);
+  transition-delay: calc(var(--k, 0) * 140ms); }
+.companion.awake .cmp-reveal { opacity: 1; transform: none; }
+.cmp-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  background: color-mix(in srgb, var(--accent-soft) 22%, transparent); }
+.cmp-label { font: 500 11px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cmp-count { letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; color: var(--accent); }
+.cmp-meter { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.cmp-meter span { display: block; height: 100%; width: 100%; border-radius: inherit; transform-origin: left; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--accent), var(--tool)); transition: transform .35s ease-out; }
+.cmp-stats { margin: 8px 0 0; color: var(--muted); font: 500 12px var(--font-mono); font-variant-numeric: tabular-nums; }
+.cmp-stats b { color: var(--ink); }
+.cmp-map ol { list-style: none; margin: 0; padding: 0; }
+.cmp-sec { position: relative; padding: 0 0 10px 24px; }
+.cmp-sec::before, .cmp-sec::after { content: ""; position: absolute; left: 5px; top: 17px; bottom: -3px; width: 2px; border-radius: 2px; }
+.cmp-sec::before { background: var(--line); }
+.cmp-sec::after { background: var(--accent); transform-origin: top; transform: scaleY(var(--p, 0)); transition: transform .3s ease-out; }
+.cmp-sec:last-child::before, .cmp-sec:last-child::after { display: none; }
+.cmp-sec > a { display: block; color: var(--muted); text-decoration: none; font-weight: 500; opacity: .55; transition: opacity .5s, color .5s; }
+.cmp-sec > a::before { content: ""; position: absolute; left: 0; top: 3px; width: 8px; height: 8px; border-radius: 50%;
+  border: 2px solid var(--line); background: var(--paper); transition: background .4s, border-color .4s, box-shadow .4s; }
+.cmp-sec.seen > a { opacity: 1; }
+.cmp-sec.done > a::before { background: var(--accent); border-color: var(--accent); }
+.cmp-sec.current > a { color: var(--ink); opacity: 1; font-weight: 600; }
+.cmp-sec.current > a::before { border-color: var(--accent); background: var(--sheet); animation: cmpPulse 2.2s ease-out infinite; }
+.cmp-sec > a:hover { color: var(--accent); opacity: 1; }
+.cmp-subwrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2,.8,.2,1); }
+.cmp-sec.current .cmp-subwrap { grid-template-rows: 1fr; }
+.cmp-sub { position: relative; min-height: 0; overflow: hidden auto; max-height: 30vh; list-style: none; margin: 0; padding: 0; scrollbar-width: thin; }
+.cmp-sec.current .cmp-sub { padding-top: 6px; }
+.cmp-sub li { opacity: 0; }
+.cmp-sec.current .cmp-sub li { animation: cmpIn .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k, 0) * 40ms); }
+.cmp-sub a { display: flex; gap: 6px; padding: 2px 4px; border-radius: 5px; color: var(--muted); text-decoration: none; font-size: 12.5px; }
+.cmp-sub a::before { content: "○"; flex: none; width: 1em; color: var(--line); transition: color .3s; }
+.cmp-sub a.done::before { content: "✓"; color: var(--tool); }
+.cmp-sub a.here { color: var(--ink); background: var(--accent-soft); }
+.cmp-sub a.here::before { content: "●"; color: var(--accent); }
+.cmp-sub a:hover { color: var(--accent); }
+.cmp-terms { display: flex; flex-direction: column; min-height: 120px; flex: 1 1 auto; }
+.cmp-empty { margin: 0; color: var(--muted); font-style: italic; }
+.cmp-chips { list-style: none; margin: 0; padding: 0 2px 2px 0; display: flex; flex-wrap: wrap; gap: 5px; overflow-y: auto; min-height: 0;
+  scrollbar-width: thin; }
+.cmp-chip, .cmp-ghost { font: 500 12px/1.2 var(--font-body); padding: 3px 8px; border-radius: 99px; border: 1px solid transparent; white-space: nowrap; }
+.cmp-chip { cursor: pointer; background: var(--accent-soft); color: var(--accent); }
+.cmp-chip.act, .cmp-ghost.act { background: var(--mark-soft); color: var(--mark); }
+.cmp-chip.tool, .cmp-ghost.tool { background: var(--tool-soft, rgba(15,118,110,.14)); color: var(--tool); }
+.cmp-ghost { background: var(--accent-soft); color: var(--accent); }
+.cmp-chip:hover { border-color: currentColor; }
+.cmp-chips li.wait { visibility: hidden; }
+.cmp-chips li.pop .cmp-chip { animation: cmpPop .5s cubic-bezier(.3,1.6,.5,1) both; }
+.cmp-legend { display: flex; gap: 10px; margin: 10px 0 0; color: var(--muted); font-size: 11.5px; }
+.cmp-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; background: var(--accent); }
+.cmp-legend i.act { background: var(--mark); }
+.cmp-legend i.tool { background: var(--tool); }
+.cmp-ghost { position: fixed; z-index: 40; pointer-events: none; margin: 0; box-shadow: 0 6px 18px rgba(20,26,34,.18); will-change: transform; }
+.prose mark.cmp-absorb { animation: cmpGlow 1s ease-out; border-radius: 3px; }
+.prose mark.cmp-flash { animation: cmpGlow 1.6s ease-out 2; border-radius: 3px; }
+@keyframes cmpIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes cmpPop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes cmpPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+@keyframes cmpGlow { 0% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .cmp-reveal, .cmp-sec::after, .cmp-meter span, .cmp-subwrap { transition: none; }
+  .cmp-sec.current .cmp-sub li, .cmp-chips li.pop .cmp-chip, .cmp-sec.current > a::before { animation: none; }
+  .cmp-sub li { opacity: 1; }
+}
+@media print { .companion { display: none !important; } }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .rail { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 18px 16px; }
+  .rail nav { max-height: 40vh; overflow-y: auto; }
+  main { padding-top: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="rail">
+    <p class="brand"><a href="index.html" style="color:inherit;text-decoration:none">Fine-tuning LLMs</a></p>
+    <nav aria-label="Contents">
+      <h3>On this page</h3><ol class="rail-toc"><li><a href="#b01-1">What I built: the whole recipe in five steps</a></li><li><a href="#b01-2">Why fine-tune at all, and when RAG is the better answer</a></li><li><a href="#b01-3">Transformers and attention, the parts that matter for fine-tuning</a></li><li><a href="#b01-4">Data types: FP32, BF16, FP16 and what the bits mean</a></li><li><a href="#b01-5">Quantization and BitsAndBytes</a></li><li><a href="#b01-6">LoRA and PEFT: train a thin detour, not the model</a></li><li><a href="#b01-7">Chat templates and the tokenizer</a></li><li><a href="#b01-8">Labels, collators and packing</a></li><li><a href="#b01-9">Training memory and the SFTTrainer</a></li><li><a href="#b01-10">Eager attention, Flash Attention 2 and SDPA</a></li><li><a href="#b01-11">Deploying it locally: GGUF, Ollama and llama.cpp</a></li><li><a href="#book-finetuning-common-errors-and-their-fixes">Common errors and their fixes</a></li></ol>
+    </nav>
+  </aside>
+  <main>
+    
+<article class="entry book" id="book-finetuning" aria-labelledby="book-finetuning-h">
+  <header class="entry-head">
+    <span class="tag">Book notes</span>
+    <h1 id="book-finetuning-h">Fine-tuning LLMs on one GPU: my notes on Daniel Voigt Godoy&#x27;s hands-on guide</h1>
+    <p class="byline">By Morteza Kiadi</p>
+  </header>
+  <div class="read-grid">
+    <div class="read-main">
+      <nav class="toc" aria-label="Sections on this page"><p class="toc-h">On this page</p><ol><li><a href="index.html#b01-1">What I built: the whole recipe in five steps</a></li><li><a href="index.html#b01-2">Why fine-tune at all, and when RAG is the better answer</a></li><li><a href="index.html#b01-3">Transformers and attention, the parts that matter for fine-tuning</a></li><li><a href="index.html#b01-4">Data types: FP32, BF16, FP16 and what the bits mean</a></li><li><a href="index.html#b01-5">Quantization and BitsAndBytes</a></li><li><a href="index.html#b01-6">LoRA and PEFT: train a thin detour, not the model</a></li><li><a href="index.html#b01-7">Chat templates and the tokenizer</a></li><li><a href="index.html#b01-8">Labels, collators and packing</a></li><li><a href="index.html#b01-9">Training memory and the SFTTrainer</a></li><li><a href="index.html#b01-10">Eager attention, Flash Attention 2 and SDPA</a></li><li><a href="index.html#b01-11">Deploying it locally: GGUF, Ollama and llama.cpp</a></li><li><a href="index.html#book-finetuning-common-errors-and-their-fixes">Common errors and their fixes</a></li></ol></nav>
+      <div class="prose"><p>I read <strong><a href="https://github.com/dvgodoy/FineTuningLLMs">A Hands-On Guide to Fine-Tuning LLMs with PyTorch and Hugging Face</a></strong> by Daniel Voigt Godoy page by page, from Chapter 0 to Appendix B, and worked through its notebooks as I went. The proof that I did the work is on the Hub: <strong><a href="https://huggingface.co/mkiadi2002/phi3-mini-yoda-adapter">mkiadi2002/phi3-mini-yoda-adapter</a></strong>, a <mark class="kw">LoRA</mark> adapter that makes Microsoft's Phi-3 Mini 4K Instruct answer like Yoda.</p>
+<p>These are my own notes, one section per idea: a scenario, a diagram I drew, and what to take away. The diagrams are mine. Where a figure from the book explains something better, I link it from the book's repository (MIT licence, © Daniel Voigt Godoy). The numbers about my adapter come from the files I published: its LoRA config, its saved training arguments and its file sizes. Everything else comes from the book's notebooks, and from the Hugging Face docs where I say so.</p>
+<h3 id="b01-1">What I built: the whole recipe in five steps</h3>
+<p><strong>Scenario.</strong> I wanted a 3.8-billion-parameter model to speak like Yoda, without a data-centre GPU. In full precision its weights alone are about 15 GB (3.8B × 4 bytes), before gradients, optimizer state or a single batch. Chapter 0 is the book's "shoot first, ask questions later" recipe, and I followed it end to end.</p>
+<figure class="diagram"><button aria-label="Open diagram full screen: My Yoda adapter: five steps from a 3.8B model to a 50 MB file" class="open" data-src="diagrams/b01-1.svg" data-title="My Yoda adapter: five steps from a 3.8B model to a 50 MB file" type="button"><img alt="Diagram: My Yoda adapter: five steps from a 3.8B model to a 50 MB file" decoding="async" height="470" src="diagrams/b01-1.svg" width="1260"/><span class="hint">Open full screen</span></button></figure>
+<p><strong>What the picture shows.</strong> Each step, with the settings my published adapter actually uses.</p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">Load a quantized base model</span></summary><div class="acc-body">Phi-3 Mini 4K Instruct loaded in 4-bit NF4 with double <mark class="kw-act">quantization</mark> through BitsAndBytes. It takes a bit more than 2 GB of GPU memory.</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">Attach LoRA adapters</span></summary><div class="acc-body">rank 8, alpha 16, dropout 0.05, on the four big Linear layers of every block (<code>qkv_proj</code>, <code>o_proj</code>, <code>gate_up_proj</code>, <code>down_proj</code>). That makes 12.6M trainable parameters, 0.33% of the model.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">Format the dataset</span></summary><div class="acc-body"><a href="https://huggingface.co/datasets/dvgodoy/yoda_sentences"><code>dvgodoy/yoda_sentences</code></a> has 720 English sentences with Yoda-speak translations. I turned each pair into a user/assistant conversation and let Phi-3's chat template wrap it in special tokens.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">Train with TRL's SFTTrainer</span></summary><div class="acc-body">64-token packed sequences, learning rate 3e-4, 10 epochs, batch 16 with automatic halving on out-of-memory, gradient <mark class="kw-act">checkpointing</mark> and a paged 8-bit AdamW optimizer.</div></details><details class="acc"><summary><span class="acc-num">5</span><span class="acc-title">Save and push</span></summary><div class="acc-body">the result is a 50.4 MB <code>adapter_model.safetensors</code> plus tokenizer files. Anyone can load Phi-3 and put it on top.</div></details><p><strong>The code.</strong> The configuration I trained with, as saved in my adapter's training arguments.</p><pre class="snippet"><code class="language-python"><span class="ln">bnb_config = BitsAndBytesConfig(</span><span class="ln">    load_in_4bit=True,</span><span class="ln kl">    bnb_4bit_quant_type="nf4",            <span class="tc"># 4-bit NormalFloat</span></span><span class="ln">    bnb_4bit_use_double_quant=True,</span><span class="ln">    bnb_4bit_compute_dtype=torch.float32,</span><span class="ln">)</span><span class="ln">model = AutoModelForCausalLM.from_pretrained("microsoft/Phi-3-mini-4k-instruct",</span><span class="ln">                                             device_map="cuda:0", quantization_config=bnb_config)</span><span class="ln">model = prepare_model_for_kbit_training(model)</span><span class="ln">model = get_peft_model(model, LoraConfig(</span><span class="ln">    r=8, lora_alpha=16, lora_dropout=0.05, bias="none", task_type="CAUSAL_LM",</span><span class="ln kl">    target_modules=["o_proj", "qkv_proj", "gate_up_proj", "down_proj"],   <span class="tc"># Phi-3 needs these listed</span></span><span class="ln">))</span><span class="ln">sft_config = SFTConfig(</span><span class="ln">    gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},</span><span class="ln">    gradient_accumulation_steps=1, per_device_train_batch_size=16, auto_find_batch_size=True,</span><span class="ln kl">    max_length=64, packing=True, packing_strategy="wrapped",               <span class="tc"># short, packed sequences</span></span><span class="ln">    num_train_epochs=10, learning_rate=3e-4, optim="paged_adamw_8bit",</span><span class="ln">    logging_steps=10, output_dir="./phi3-mini-yoda-adapter", report_to="none",</span><span class="ln">    bf16=torch.cuda.is_bf16_supported(including_emulation=False),</span><span class="ln">)</span><span class="ln">trainer = SFTTrainer(model=model, processing_class=tokenizer, args=sft_config, train_dataset=dataset)</span><span class="ln">trainer.train()</span><span class="ln">trainer.push_to_hub()</span></code></pre></div>
+
+
+<details class="acc gd"><summary><span class="acc-title">Going deeper</span><span class="acc-count">4 points</span></summary><div class="acc-body"><ul>
+<li><strong>The book pins library versions, and it matters.</strong> The October 2025 update pins transformers 4.56.1, peft 0.17.0, trl 0.23.1 and bitsandbytes 0.47.0. My model card shows TRL 0.23.1 and Transformers 4.56.1. TRL 0.20 renamed <code>max_seq_length</code> to <code>max_length</code> and changed how packing works. Until 0.23.1, training a model that already had adapters attached froze the adapters too.</li>
+<li><strong>The labels are the inputs.</strong> After building the trainer, pull one batch and check it: <code>labels</code> equal <code>input_ids</code>, so this is self-supervised training. The model shifts the labels by one position on its own.</li>
+<li><strong>Where to train.</strong> The book's Appendix A walks through renting a GPU pod on RunPod, and the FAQ covers Colab's free T4. One habit from Appendix A is worth keeping: stopping a pod is not the same as terminating it. A stopped pod stays on your list until you delete it.</li>
+<li><strong>How to query it.</strong> Build a message list with just the user turn, apply the chat template with <code>add_generation_prompt=True</code>, tokenize with <code>add_special_tokens=False</code> (the template already added them), and call <code>generate()</code> with the EOS token id. The book says the run fits a 6 GB GTX 1060 in about 35 minutes.</li>
+</ul><figure class="diagram"><button aria-label="Open diagram full screen: Logging into the Hugging Face Hub with a write token (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch0/hub1.png" data-title="Logging into the Hugging Face Hub with a write token (figure from the book)" type="button"><img alt="Diagram: Logging into the Hugging Face Hub with a write token (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch0/hub1.png"/><span class="hint">Open full screen</span></button></figure></div></details>
+
+
+<h3 id="b01-2">Why fine-tune at all, and when RAG is the better answer</h3>
+<p><strong>Scenario.</strong> Before I trained anything, I had to answer the question everyone asks: why not just use <mark class="kw">RAG</mark>? The book's answer, from its FAQ and Chapter 1, is that they solve different problems.</p>
+<figure class="diagram"><button aria-label="Open diagram full screen: Where supervised fine-tuning sits" class="open" data-src="diagrams/b01-2.svg" data-title="Where supervised fine-tuning sits" type="button"><img alt="Diagram: Where supervised fine-tuning sits" decoding="async" height="500" src="diagrams/b01-2.svg" width="1260"/><span class="hint">Open full screen</span></button></figure>
+<p><strong>What the picture shows.</strong> The kinds of fine-tuning, and where <mark class="kw">RAG</mark> fits instead.</p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">A pretrained base model</span></summary><div class="acc-body">only continues text. You had to ask "The capital of Argentina is" instead of asking a question.</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">Instruction tuning</span></summary><div class="acc-body">was the original fine-tuning. It turns the next-token predictor into a chat model that answers questions and follows instructions.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">Supervised fine-tuning on a narrow dataset</span></summary><div class="acc-body">is what the book teaches and what I did. It teaches a style, a format or a stable body of domain knowledge, for example an internal-docs chatbot or legal summaries.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">Preference tuning</span></summary><div class="acc-body">(RLHF, DPO) is a different kind. It steers the model away from harmful or unwanted answers.</div></details><details class="acc"><summary><span class="acc-num">5</span><span class="acc-title">Classic supervised tasks</span></summary><div class="acc-body">such as classification are possible too. The book advises checking first whether a much smaller model already does the job.</div></details></div>
+<details class="acc gd"><summary><span class="acc-title">Going deeper</span><span class="acc-count">3 points</span></summary><div class="acc-body"><ul>
+<li><strong>RAG is the generalist, fine-tuning is the specialist.</strong> <mark class="kw">RAG</mark> relies on a general model reading documents fetched at query time, so you can swap the documents at any time. A fine-tuned model is very good at one narrow task, which is why it can be much smaller.</li>
+<li><strong>Choose by how the knowledge behaves.</strong> Knowledge that changes often or is very broad belongs in RAG. Knowledge that is narrow and stable, or a style the model must always use, is a fine-tuning job. A Yoda voice is the second kind.</li>
+<li><strong>The difficulty is configuration, not maths.</strong> The book's point is that a naive training loop needs tens of gigabytes of GPU memory. A well-configured one gets a similar model in about a tenth of that. Chapters 2–5 are about that configuration.</li>
+</ul></div></details>
+
+<h3 id="b01-3">Transformers and attention, the parts that matter for fine-tuning</h3>
+<p><strong>Scenario.</strong> Every later chapter refers to "the big Linear layers" and "memory that grows with sequence length". Chapter 1 explains both with one formula.</p>
+<figure class="diagram"><button aria-label="Open diagram full screen: Attention: every token asks every other token how relevant it is" class="open" data-src="diagrams/b01-3.svg" data-title="Attention: every token asks every other token how relevant it is" type="button"><img alt="Diagram: Attention: every token asks every other token how relevant it is" decoding="async" height="520" src="diagrams/b01-3.svg" width="1260"/><span class="hint">Open full screen</span></button></figure>
+<p><strong>What the picture shows.</strong> How one attention head turns token <mark class="kw">embeddings</mark> into context vectors.</p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">Three projections</span></summary><div class="acc-body">each token's <mark class="kw">embedding</mark> goes through three Linear layers, giving a query, a key and a value.</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">Scores</span></summary><div class="acc-body">each query is compared with every key using a dot product, which measures how closely two vectors point the same way. The result is divided by √d_k and passed through a softmax. That gives an L × L table of attention weights.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">Context</span></summary><div class="acc-body">the weights mix the value vectors into one context vector per token. The heads are then concatenated and projected back to the model's width.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">Why √d_k</span></summary><div class="acc-body">For random 1024-dimensional vectors, the dot products have a standard deviation of about 32.6, close to √1024 = 32. Dividing by it keeps the softmax from saturating.</div></details></div>
+<details class="acc gd"><summary><span class="acc-title">Going deeper</span><span class="acc-count">3 points</span></summary><div class="acc-body"><ul>
+<li><strong>Multi-head attention splits the width.</strong> d_k = d_model / n_heads. With 1024 and 16 heads, each head works in 64 dimensions.</li>
+<li><strong>Decoder-only models are stacks of the same block.</strong> Phi-3 has 32 of them, each with attention and an MLP. Their Linear layers hold almost all the parameters, which is why <mark class="kw-act">quantization</mark> (Chapter 2) and <mark class="kw">LoRA</mark> (Chapter 3) both target them.</li>
+<li><strong>Contextual embeddings.</strong> The same word gets a different vector depending on its neighbours. That is what attention adds on top of a fixed <mark class="kw">embedding</mark> table.</li>
+</ul><figure class="diagram"><button aria-label="Open diagram full screen: Transformer architecture in detail (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch1/full_transformer.png" data-title="Transformer architecture in detail (figure from the book)" type="button"><img alt="Diagram: Transformer architecture in detail (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch1/full_transformer.png"/><span class="hint">Open full screen</span></button></figure><figure class="diagram"><button aria-label="Open diagram full screen: Attention scores between two sentences (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch1/translation_att.png" data-title="Attention scores between two sentences (figure from the book)" type="button"><img alt="Diagram: Attention scores between two sentences (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch1/translation_att.png"/><span class="hint">Open full screen</span></button></figure></div></details>
+
+
+
+<h3 id="b01-4">Data types: FP32, BF16, FP16 and what the bits mean</h3>
+<p><strong>Scenario.</strong> The Chapter 2 notebook loads <code>facebook/opt-350m</code> twice, once without a dtype and once with one. The dtype stored on the Hub and the dtype in memory turn out to differ. It then casts very small and very large values to FP16, and they come back as zeros and infinities. Chapter 2 and Appendix B explain why.</p>
+<figure class="diagram"><button aria-label="Open diagram full screen: Data types: the same number, fewer bits, different trade-offs" class="open" data-src="diagrams/b01-4.svg" data-title="Data types: the same number, fewer bits, different trade-offs" type="button"><img alt="Diagram: Data types: the same number, fewer bits, different trade-offs" decoding="async" height="560" src="diagrams/b01-4.svg" width="1260"/><span class="hint">Open full screen</span></button></figure>
+<p><strong>What the picture shows.</strong> How each type spends its bits, and what that costs.</p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">FP32</span></summary><div class="acc-body">1 sign bit, 8 exponent bits and 23 mantissa bits. This is full precision.</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">BF16 ("brain float")</span></summary><div class="acc-body">keeps FP32's 8 exponent bits, so it has the same range (up to about 3.4e38), but only 7 mantissa bits of precision.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">FP16</span></summary><div class="acc-body">spends more bits on precision (10) and fewer on range (5). Its maximum is 65,504, and values below about 1e-8 underflow to zero.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">INT8 and 4-bit types</span></summary><div class="acc-body">aren't floats at all. They are indexes into a small set of levels, which is what <mark class="kw-act">quantization</mark> relies on.</div></details><details class="acc"><summary><span class="acc-num">5</span><span class="acc-title">A float's value</span></summary><div class="acc-body">is (-1)^sign × 2^(exponent − bias) × (1 + fraction). For BF16 the bias is 127.</div></details></div>
+<details class="acc gd"><summary><span class="acc-title">Going deeper</span><span class="acc-count">4 points</span></summary><div class="acc-body"><ul>
+<li><strong>Prefer BF16 to FP16</strong> whenever the GPU supports it (<code>torch.cuda.is_bf16_supported(including_emulation=False)</code>). It is far less likely to overflow or underflow.</li>
+<li><strong>Always pass <code>torch_dtype</code> when loading.</strong> The dtype stored in the <mark class="kw-act">checkpoint</mark> and the dtype you get in memory can differ.</li>
+<li><strong>Mixed precision</strong> keeps FP32 master weights and runs the heavy maths in 16-bit inside <code>torch.autocast</code>. Accelerate wraps a model's <code>forward</code> the same way and converts the outputs back to FP32.</li>
+<li><strong>Integers in Appendix B:</strong> unsigned 8-bit values add up powers of two. Signed values use two's complement, where the left-most bit counts as −2⁷.</li>
+</ul><figure class="diagram"><button aria-label="Open diagram full screen: Comparing the internal representations of FP32, BF16 and FP16 (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/appendixB/types_comparison.png" data-title="Comparing the internal representations of FP32, BF16 and FP16 (figure from the book)" type="button"><img alt="Diagram: Comparing the internal representations of FP32, BF16 and FP16 (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/appendixB/types_comparison.png"/><span class="hint">Open full screen</span></button></figure></div></details>
+
+
+<h3 id="b01-5">Quantization and BitsAndBytes</h3>
+<p><strong>Scenario.</strong> My 3.8B model had to fit in a few gigabytes. Going from FP32 to 4-bit cuts the weights by roughly a factor of eight. The price is that the <mark class="kw-act">quantized</mark> layers can no longer be trained.</p>
+<figure class="diagram"><button aria-label="Open diagram full screen: Quantization: store a bin index instead of the number" class="open" data-src="diagrams/b01-5.svg" data-title="Quantization: store a bin index instead of the number" type="button"><img alt="Diagram: Quantization: store a bin index instead of the number" decoding="async" height="560" src="diagrams/b01-5.svg" width="1260"/><span class="hint">Open full screen</span></button></figure>
+<p><strong>What the picture shows.</strong> How <mark class="kw-act">quantization</mark> works, and what BitsAndBytes does with it.</p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">Binning</span></summary><div class="acc-body">split the range of the weights into 2^bits bins and store only each weight's bin index, plus the bin width and the first bin. To get a weight back, compute index × width + first bin. The book measures the error for 2, 4, 8 and 16 bits, and it shrinks as bits are added.</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">The weights cooperate.</span></summary><div class="acc-body">In Phi-3's <code>qkv_proj</code> layers, millions of weights sit in a very narrow range, with a few outliers.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">NF4 vs. FP4</span></summary><div class="acc-body">both have 16 levels. Per the bitsandbytes docs, NF4 gives each level an equal share of a normal distribution, so its levels crowd near zero, where most weights are. The Transformers docs recommend NF4 for training.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">Double (nested) quantization</span></summary><div class="acc-body">quantizes a second time and saves about 0.4 bits per parameter (<a href="https://huggingface.co/docs/transformers/main/en/quantization/bitsandbytes">Transformers bitsandbytes docs</a>).</div></details><details class="acc"><summary><span class="acc-num">5</span><span class="acc-title">8-bit LLM.int8()</span></summary><div class="acc-body">multiplies outlier features in 16-bit and everything else in 8-bit, then combines the two results.</div></details></div>
+<details class="acc gd"><summary><span class="acc-title">Going deeper</span><span class="acc-count">5 points</span></summary><div class="acc-body"><ul>
+<li><strong>The compute dtype is separate from the storage dtype.</strong> 4-bit weights are dequantized to <code>bnb_4bit_compute_dtype</code> for each matrix multiply. For quality, FP32 beats BF16, which beats FP16.</li>
+<li><strong>What gets replaced.</strong> Only the Linear layers inside the decoder blocks become <code>Linear8bitLt</code> or <code>Linear4bit</code>. For 8-bit, tied (shared) weights, the last layer and anything named <code>lm_head</code> are skipped. Unless you pass <code>torch_dtype</code>, the layers that aren't <mark class="kw-act">quantized</mark> drop to FP16.</li>
+<li><strong>The <code>SCB</code> crash.</strong> If you write your own <code>llm_int8_skip_modules</code> list, include a tied layer such as <code>lm_head</code>. Otherwise loading fails with <code>AttributeError: 'Parameter' object has no attribute 'SCB'</code>.</li>
+<li><strong>Quantization happens when the layer is moved to the GPU.</strong> If you load FP16 weights into a <code>Linear8bitLt</code> or <code>LinearNF4</code>, they only get quantized on <code>.to("cuda")</code>.</li>
+<li><strong>A quantized model can serve but not learn.</strong> Its quantized layers are frozen, which is exactly the problem <mark class="kw">LoRA</mark> solves.</li>
+</ul><figure class="diagram"><button aria-label="Open diagram full screen: Data types flowing through a quantized model (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch2/type_flow_qt.png" data-title="Data types flowing through a quantized model (figure from the book)" type="button"><img alt="Diagram: Data types flowing through a quantized model (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch2/type_flow_qt.png"/><span class="hint">Open full screen</span></button></figure><figure class="diagram"><button aria-label="Open diagram full screen: Weight distribution of Phi-3's qkv_proj layers (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch2/self_attn.qkv_proj.png" data-title="Weight distribution of Phi-3's qkv_proj layers (figure from the book)" type="button"><img alt="Diagram: Weight distribution of Phi-3's qkv_proj layers (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch2/self_attn.qkv_proj.png"/><span class="hint">Open full screen</span></button></figure></div></details>
+
+
+
+<h3 id="b01-6">LoRA and PEFT: train a thin detour, not the model</h3>
+<p><strong>Scenario.</strong> After <mark class="kw-act">quantization</mark>, none of my 3.8B weights could be updated. <mark class="kw">LoRA</mark> added about 12.6M new ones that could be, and they ended up as the 50 MB file I published.</p>
+<figure class="diagram"><button aria-label="Open diagram full screen: LoRA: freeze W, train a thin detour B·A next to it" class="open" data-src="diagrams/b01-6.svg" data-title="LoRA: freeze W, train a thin detour B·A next to it" type="button"><img alt="Diagram: LoRA: freeze W, train a thin detour B·A next to it" decoding="async" height="560" src="diagrams/b01-6.svg" width="1260"/><span class="hint">Open full screen</span></button></figure>
+<p><strong>What the picture shows.</strong> The low-rank trick, and my adapter's real parameter count.</p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">The idea</span></summary><div class="acc-body">keep W frozen and learn two thin matrices, A (r × in) and B (out × r). Their product B·A has the shape of W but rank r.</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">The forward pass</span></summary><div class="acc-body">the output is X·Wᵀ + (α / r)·(X·Aᵀ)·Bᵀ, so the layer runs two passes and adds them. With r = 8 on a 1024 × 1024 layer, that is 16,384 trainable weights instead of 1,048,576.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">The scaling factor</span></summary><div class="acc-body">alpha is usually 2 × r, and α / r scales how much the detour contributes.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">Starting point</span></summary><div class="acc-body"><mark class="kw">PEFT</mark> initialises B to zeros (I checked <code>peft/tuners/lora/layer.py</code> in 0.17.0), so training starts exactly from the base model.</div></details><details class="acc"><summary><span class="acc-num">5</span><span class="acc-title">My adapter, counted</span></summary><div class="acc-body">393,216 adapter weights per block × 32 blocks = 12,582,912. At 4 bytes each, that is 50.3 MB, which matches the 50.4 MB file on the Hub.</div></details></div>
+<details class="acc gd"><summary><span class="acc-title">Going deeper</span><span class="acc-count">5 points</span></summary><div class="acc-body"><ul>
+<li><strong><code>prepare_model_for_kbit_training()</code> comes first.</strong> It freezes every layer, casts the layers that aren't <mark class="kw-act">quantized</mark> to FP32 for numerical stability, and enables gradient <mark class="kw-act">checkpointing</mark>. That is why my model's footprint grew by about 30% before training.</li>
+<li><strong><code>target_modules</code>:</strong> for well-known architectures <mark class="kw">PEFT</mark> picks targets itself (<code>TRANSFORMERS_MODELS_TO_LORA_TARGET_MODULES_MAPPING</code>). For newer ones such as Phi-3 at the time, you get <code>ValueError: Please specify target_modules</code> and list the big Linear layers yourself.</li>
+<li><strong>Typical settings:</strong> ranks of 8, 16 or 32. Add <code>fan_in_fan_out=True</code> for models with <code>Conv1D</code> layers. Keep <code>bias="none"</code>, because training biases changes the base model's behaviour.</li>
+<li><strong>Training more than adapters:</strong> <code>modules_to_save</code> makes whole layers trainable, such as layer norms, or <mark class="kw">embeddings</mark> and the head when you add tokens. <mark class="kw">LoRA</mark> can also target <code>embed_tokens</code> directly.</li>
+<li><strong>Managing adapters:</strong> one model can hold several adapters. You can load, add, delete, switch between them with <code>set_adapter()</code>, turn them off temporarily with <code>disable_adapter()</code>, merge with <code>merge_adapter()</code>, or remove them all with <code>unload()</code>.</li>
+</ul><figure class="diagram"><button aria-label="Open diagram full screen: Frozen weights and low-rank matrices (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch3/lowrank_matrices.png" data-title="Frozen weights and low-rank matrices (figure from the book)" type="button"><img alt="Diagram: Frozen weights and low-rank matrices (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch3/lowrank_matrices.png"/><span class="hint">Open full screen</span></button></figure><figure class="diagram"><button aria-label="Open diagram full screen: Using two forward passes (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch3/forward.png" data-title="Using two forward passes (figure from the book)" type="button"><img alt="Diagram: Using two forward passes (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch3/forward.png"/><span class="hint">Open full screen</span></button></figure></div></details>
+
+
+
+<h3 id="b01-7">Chat templates and the tokenizer</h3>
+<p><strong>Scenario.</strong> In Phi-3, the PAD token is the same as the EOS token. Since a trl update, the collator masks padding in the labels, so it masks every EOS too. A model trained that way never learns where an answer ends and keeps generating. The book's one-line fix, which my training run used, is to make PAD the UNK token.</p>
+<figure class="diagram"><button aria-label="Open diagram full screen: Formatting: the model learns the shape of the conversation" class="open" data-src="diagrams/b01-7.svg" data-title="Formatting: the model learns the shape of the conversation" type="button"><img alt="Diagram: Formatting: the model learns the shape of the conversation" decoding="async" height="600" src="diagrams/b01-7.svg" width="1260"/><span class="hint">Open full screen</span></button></figure>
+<p><strong>What the picture shows.</strong> One dataset row before and after the template, and the rules around it.</p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">The chat template</span></summary><div class="acc-body">is a Jinja template stored in the tokenizer. It wraps every turn in special tokens. For Phi-3 that means <code>&lt;|user|&gt;</code> … <code>&lt;|end|&gt;</code>, then <code>&lt;|assistant|&gt;</code> … <code>&lt;|end|&gt;</code>, then <code>&lt;|endoftext|&gt;</code>.</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">The generation prompt</span></summary><div class="acc-body">at query time, <code>add_generation_prompt=True</code> ends the text with <code>&lt;|assistant|&gt;</code>. That token is the cue that it is the model's turn.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">Three ways to feed the trainer</span></summary><div class="acc-body">a conversational dataset with a templated tokenizer, your own <code>formatting_func</code>, or a pre-formatted text column. Recent trl no longer applies the template to the prompt/completion format, so the book converts everything to conversational messages.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">Tokenizer rules</span></summary><div class="acc-body">use EOS only to mark the end. Never leave PAD undefined, because libraries silently fall back to EOS. Pad generative models on the left, unless you pack.</div></details></div>
+<details class="acc gd"><summary><span class="acc-title">Going deeper</span><span class="acc-count">5 points</span></summary><div class="acc-body"><ul>
+<li><strong>Spare rows in the embedding matrix.</strong> A tokenizer's vocabulary is usually shorter than the model's <mark class="kw">embedding</mark> layer, because embedding sizes are rounded to a multiple of a power of two. New tokens can use those spare rows without resizing.</li>
+<li><strong>Adding tokens.</strong> Strictly, the <mark class="kw">embeddings</mark> for new tokens should be trained. In practice the model may still learn to use frozen, random ones. If you must resize, call <code>resize_token_embeddings()</code> with <code>pad_to_multiple_of</code>.</li>
+<li><strong>Bring your own template.</strong> If a model has no template (OPT-350M), ChatML is a sensible default. TRL's <code>setup_chat_format()</code> sets PAD to EOS (fix that afterwards) and resizes the embeddings by default.</li>
+<li><strong>Make the response marker a single special token.</strong> A tokenizer that depends on context (Llama 2) splits "### Assistant:" differently in the middle of a sentence and on its own. The collator then can't find it, and masks everything.</li>
+<li><strong>Formatting functions must handle batches.</strong> The book tests them with <code>dataset.map(..., batched=True)</code>. A function that only handles one row fails there.</li>
+</ul><figure class="diagram"><button aria-label="Open diagram full screen: General structure of a chat template (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch4/chat_example_new.png" data-title="General structure of a chat template (figure from the book)" type="button"><img alt="Diagram: General structure of a chat template (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch4/chat_example_new.png"/><span class="hint">Open full screen</span></button></figure><figure class="diagram"><button aria-label="Open diagram full screen: Choosing the right formatting configuration (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch4/formatting_flow.png" data-title="Choosing the right formatting configuration (figure from the book)" type="button"><img alt="Diagram: Choosing the right formatting configuration (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch4/formatting_flow.png"/><span class="hint">Open full screen</span></button></figure></div></details>
+
+
+
+<h3 id="b01-8">Labels, collators and packing</h3>
+<p><strong>Scenario.</strong> The Yoda sentences are short, so padding each one to 64 tokens would waste most of every row. Packing removes the padding. The next question is which tokens the loss is actually computed on.</p>
+<figure class="diagram"><button aria-label="Open diagram full screen: Labels, collators and packing: what the loss actually sees" class="open" data-src="diagrams/b01-8.svg" data-title="Labels, collators and packing: what the loss actually sees" type="button"><img alt="Diagram: Labels, collators and packing: what the loss actually sees" decoding="async" height="600" src="diagrams/b01-8.svg" width="1260"/><span class="hint">Open full screen</span></button></figure>
+<p><strong>What the picture shows.</strong> The same tokens seen by three collators, and padding compared with packing.</p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">DataCollatorWithPadding</span></summary><div class="acc-body">only pads a batch. It adds no labels.</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">DataCollatorForLanguageModeling</span></summary><div class="acc-body">is SFTTrainer's default, and it needs <code>mlm=False</code> for causal models. It copies <code>input_ids</code> into <code>labels</code> without shifting them, because the model's <code>forward()</code> shifts them by one when it computes the cross-entropy.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">Completion-only training</span></summary><div class="acc-body">replaces the prompt tokens' labels with -100, so only the answer counts in the loss. For a single turn, the response template is enough. For multi-turn chats, you also need the instruction template.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">Packing</span></summary><div class="acc-body">joins all examples together and cuts the result into equal 64-token packs, so there is no padding at all. <code>packing_strategy="wrapped"</code> reproduces the book's original behaviour.</div></details></div>
+<details class="acc gd"><summary><span class="acc-title">Going deeper</span><span class="acc-count">3 points</span></summary><div class="acc-body"><ul>
+<li><strong>TRL has changed here.</strong> <code>DataCollatorForCompletionOnlyLM</code> was removed in trl 0.20. Its job is now done by <code>completion_only_loss</code> or <code>assistant_only_loss</code> in <code>SFTConfig</code>. The book keeps a copy in <code>compatibility_functions.py</code> to show the masking. <code>ConstantLengthDataset</code> was replaced by <code>pack_dataset()</code>.</li>
+<li><strong>Packing in the collator.</strong> <code>DataCollatorWithFlattening</code>, or <code>padding_free=True</code> on the completion-only collator, packs a batch and restarts <code>position_ids</code> at every example. With Flash Attention 2, models such as Llama, Phi, Mistral and Gemma use those boundaries. Without them, an example can attend to the one packed before it (<a href="https://research.ibm.com/blog/hugging-face-training-flash-attention">IBM / Hugging Face write-up</a>). In this case set <code>packing=False</code>, because trainer packing and a packing collator aren't used together by default.</li>
+<li><strong>Always check one batch.</strong> <mark class="kw">Decode</mark> <code>labels[labels &gt;= 0]</code> from <code>trainer.get_train_dataloader()</code> before training. It's the fastest way to catch a template the collator can't find, or an EOS token that got masked.</li>
+</ul><figure class="diagram"><button aria-label="Open diagram full screen: Inputs and their shifted labels (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch4/shift_labels.png" data-title="Inputs and their shifted labels (figure from the book)" type="button"><img alt="Diagram: Inputs and their shifted labels (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch4/shift_labels.png"/><span class="hint">Open full screen</span></button></figure><figure class="diagram"><button aria-label="Open diagram full screen: Packing-like collator (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch4/collator_flat.png" data-title="Packing-like collator (figure from the book)" type="button"><img alt="Diagram: Packing-like collator (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch4/collator_flat.png"/><span class="hint">Open full screen</span></button></figure></div></details>
+
+
+
+<h3 id="b01-9">Training memory and the SFTTrainer</h3>
+<p><strong>Scenario.</strong> Chapter 5 starts from a practical problem: it is hard to predict when training will run out of memory. The model may fit, yet training still fails. The way out is to know which of the five memory terms is the large one.</p>
+<figure class="diagram"><button aria-label="Open diagram full screen: Training memory: five terms, and the trick that shrinks each one" class="open" data-src="diagrams/b01-9.svg" data-title="Training memory: five terms, and the trick that shrinks each one" type="button"><img alt="Diagram: Training memory: five terms, and the trick that shrinks each one" decoding="async" height="600" src="diagrams/b01-9.svg" width="1260"/><span class="hint">Open full screen</span></button></figure>
+<p><strong>What the picture shows.</strong> Total memory split into its parts, with the technique that targets each one.</p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">Model weights</span></summary><div class="acc-body">shrink with <mark class="kw-act">quantization</mark>.</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">The batch</span></summary><div class="acc-body">shrinks with a smaller micro-batch. Gradient accumulation keeps the effective batch the same: effective batch = micro-batch × accumulation steps.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">Activations</span></summary><div class="acc-body">shrink with gradient <mark class="kw-act">checkpointing</mark>, which recomputes them in the backward pass and trades compute for memory, and with Flash Attention or SDPA.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">Gradients and optimizer state</span></summary><div class="acc-body">exist only for trainable weights, so <mark class="kw">LoRA</mark> reduces them most. Adam keeps two states per weight, and an 8-bit paged optimizer shrinks those further. With LoRA on, the book notes that the 8-bit optimizer helps only a little.</div></details></div>
+<details class="acc gd"><summary><span class="acc-title">Going deeper</span><span class="acc-count">6 points</span></summary><div class="acc-body"><ul>
+<li><strong>The activation formula.</strong> Following Korthikanti et al. (<a href="https://arxiv.org/abs/2205.05198">arXiv 2205.05198</a>), activations per block are 34·h·b·s + 5·n_heads·b·s² with eager attention. With Flash Attention the second term is zero. So the sequence length, through its square, is usually what causes out-of-memory, more often than model size. Choose the shortest <code>max_length</code> your data needs.</li>
+<li><strong>Let the trainer apply LoRA.</strong> If you pass the base model plus <code>peft_config</code>, <code>SFTTrainer</code> calls <code>prepare_model_for_kbit_training()</code> and <code>get_peft_model()</code> itself.</li>
+<li><strong>Sensible defaults.</strong> Use <mark class="kw-act">checkpointing</mark> with <code>use_reentrant=False</code>, 2 accumulation steps, a minimum effective batch of 8, and <code>auto_find_batch_size=True</code> (which halves the batch until it fits). Log, evaluate and save every N steps to TensorBoard.</li>
+<li><strong>Mixed precision.</strong> Set exactly one of <code>fp16</code> or <code>bf16</code>, and only what the GPU supports. My saved arguments show both off. Since trl 0.20, <code>bf16</code> defaults to on, so the book sets it explicitly.</li>
+<li><strong>The training loop under the hood.</strong> Each step does a forward pass, extracts the loss, runs backward through Accelerate (which also handles accumulation), steps the optimizer and zeroes the gradients.</li>
+<li><strong>Saving.</strong> <code>save_model()</code> writes the adapter. <code>AutoPeftModelForCausalLM.from_pretrained(...).merge_and_unload()</code> gives a full merged model. <code>push_to_hub()</code> publishes it under the <code>output_dir</code> name, which is where my repository's name comes from.</li>
+</ul><figure class="diagram"><button aria-label="Open diagram full screen: Techniques and their targets in memory (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch5/training_loop.png" data-title="Techniques and their targets in memory (figure from the book)" type="button"><img alt="Diagram: Techniques and their targets in memory (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch5/training_loop.png"/><span class="hint">Open full screen</span></button></figure><figure class="diagram"><button aria-label="Open diagram full screen: Memory usage under LoRA (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch5/gpu_ram-lora.png" data-title="Memory usage under LoRA (figure from the book)" type="button"><img alt="Diagram: Memory usage under LoRA (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch5/gpu_ram-lora.png"/><span class="hint">Open full screen</span></button></figure></div></details>
+
+
+
+<h3 id="b01-10">Eager attention, Flash Attention 2 and SDPA</h3>
+<p><strong>Scenario.</strong> The book's ablation tables compare peak memory at 500 and 2,000 tokens. With eager attention, the longer sequence is where memory runs out. Changing only the attention implementation changes that.</p>
+<figure class="diagram"><button aria-label="Open diagram full screen: Eager attention vs. Flash Attention 2 and SDPA" class="open" data-src="diagrams/b01-10.svg" data-title="Eager attention vs. Flash Attention 2 and SDPA" type="button"><img alt="Diagram: Eager attention vs. Flash Attention 2 and SDPA" decoding="async" height="520" src="diagrams/b01-10.svg" width="1260"/><span class="hint">Open full screen</span></button></figure>
+<p><strong>What the picture shows.</strong> Why eager attention is expensive, and how to choose between the alternatives.</p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">Eager attention</span></summary><div class="acc-body">builds the full L × L <mark class="kw-act">score</mark> matrix for every head and keeps it in GPU memory between steps. Memory grows with the square of the sequence length.</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">Flash Attention 2 and PyTorch's SDPA</span></summary><div class="acc-body">give the same result without keeping that matrix, so the s² term in the memory formula disappears.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">SDPA</span></summary><div class="acc-body">is the easy default. Most Hugging Face models support it through <code>attn_implementation="sdpa"</code>.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">Flash Attention 2</span></summary><div class="acc-body">is a little faster, but it has requirements: the <code>flash-attn</code> package, NVCC, an Ampere, Ada or Hopper GPU, and 16-bit weights. If you load in FP32, training must use <code>fp16</code> or <code>bf16</code> mixed precision, or it fails at runtime.</div></details></div>
+<details class="acc gd"><summary><span class="acc-title">Going deeper</span><span class="acc-count">3 points</span></summary><div class="acc-body"><ul>
+<li><strong>Full BF16 training</strong> can stall, because small updates round away to nothing. The book shows that an optimizer with stochastic rounding (torchao's <code>_AdamW</code> with <code>bf16_stochastic_round=True</code>) keeps the weights moving.</li>
+<li><strong>Benchmark one layer, not the model.</strong> The book times a single attention module on the GPU with CUDA events and reads its peak memory. It restarts the kernel between implementations to get a clean measurement.</li>
+<li><strong>Ablation tables.</strong> Peak memory for OPT-350M at 500 and 2,000 tokens, and for <mark class="kw-act">quantized</mark> OPT-350M and Falcon 7B, show which combination of techniques actually fits. They are worth reading before buying a GPU.</li>
+</ul><figure class="diagram"><button aria-label="Open diagram full screen: Comparing the performance of attention implementations (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch5/attn_comparison.png" data-title="Comparing the performance of attention implementations (figure from the book)" type="button"><img alt="Diagram: Comparing the performance of attention implementations (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch5/attn_comparison.png"/><span class="hint">Open full screen</span></button></figure></div></details>
+
+
+<h3 id="b01-11">Deploying it locally: GGUF, Ollama and llama.cpp</h3>
+<p><strong>Scenario.</strong> A model on the Hub is only half done. Chapter 6 runs it on an ordinary machine, without a GPU, behind a web UI and a REST API.</p>
+<figure class="diagram"><button aria-label="Open diagram full screen: Deploying it locally: from adapter to a GGUF file served by Ollama or llama.cpp" class="open" data-src="diagrams/b01-11.svg" data-title="Deploying it locally: from adapter to a GGUF file served by Ollama or llama.cpp" type="button"><img alt="Diagram: Deploying it locally: from adapter to a GGUF file served by Ollama or llama.cpp" decoding="async" height="540" src="diagrams/b01-11.svg" width="1260"/><span class="hint">Open full screen</span></button></figure>
+<p><strong>What the picture shows.</strong> Two paths from adapter to server.</p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">Merge, then convert</span></summary><div class="acc-body"><code>merge_and_unload()</code> folds the adapter into the weights, so each layer does one matmul instead of two. The merged model is converted to a 16-bit <mark class="kw">GGUF</mark> file and then <mark class="kw-act">quantized</mark> to a type such as <code>Q4_K_M</code>. In the book's <mark class="kw-tool">Unsloth</mark> run, the f16 model of 7,288 MB became 2,211 MB.</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">Keep the adapter separate</span></summary><div class="acc-body"><code>convert_lora_to_gguf.py</code> turns the adapter alone into a GGUF file (<code>f32</code>, <code>f16</code>, <code>bf16</code>, <code>q8_0</code> or <code>auto</code>). Ollama then applies it on top of a stock <code>phi3:mini</code>.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">Four ways to convert a full model</span></summary><div class="acc-body">llama.cpp's <code>convert_hf_to_gguf.py</code>, the "GGUF My Repo" Space on Hugging Face, Unsloth, or llama.cpp's Docker images with <code>--convert</code> and <code>--quantize</code>.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">Serving</span></summary><div class="acc-body">Ollama reads a Modelfile. llama.cpp's server, from the <code>:full</code> or the smaller <code>:server</code> image, serves a web UI and a REST API.</div></details><p><strong>The code.</strong> The Modelfile shape from the book, pointed at my adapter.</p><pre class="snippet"><code class="language-text"><span class="ln">FROM phi3:mini</span><span class="ln">ADAPTER ./phi3-mini-yoda-adapter.gguf</span><span class="ln">TEMPLATE "{{ if .System }}&lt;|system|&gt;</span><span class="ln">{{ .System }}&lt;|end|&gt;</span><span class="ln">{{ end }}{{ if .Prompt }}&lt;|user|&gt;</span><span class="ln">{{ .Prompt }}&lt;|end|&gt;</span><span class="ln">{{ end }}&lt;|assistant|&gt;</span><span class="ln">{{ .Response }}&lt;|end|&gt;"</span><span class="ln">PARAMETER stop &lt;|end|&gt;</span><span class="ln">PARAMETER stop &lt;|user|&gt;</span><span class="ln">PARAMETER stop &lt;|assistant|&gt;</span></code></pre></div>
+
+
+<details class="acc gd"><summary><span class="acc-title">Going deeper</span><span class="acc-count">4 points</span></summary><div class="acc-body"><ul>
+<li><strong>The Modelfile template must match training.</strong> Copy it from <code>ollama show --modelfile phi3:mini</code>, and keep <code>&lt;|end|&gt;</code> as a stop token, or the model keeps talking. Instructions include FROM, ADAPTER, TEMPLATE, PARAMETER, SYSTEM, LICENSE and MESSAGE.</li>
+<li><strong>Pin Ollama for adapters.</strong> The book's August 2025 update found that newer Ollama versions crashed on a Modelfile with an adapter, and that version 0.9.6 worked.</li>
+<li><strong>Load adapters the modern way.</strong> <code>AutoPeftModelForCausalLM</code> reads the adapter config and loads the base model itself. Older versions needed <code>PeftConfig</code> plus <code>PeftModel</code> to get the <mark class="kw">embedding</mark> size right.</li>
+<li><strong>llama.cpp's REST API.</strong> POST a <code>prompt</code> and <code>n_predict</code> to <code>/completion</code>, and read the <code>content</code> field of the response. The web UI exposes the sampling settings, such as temperature.</li>
+</ul><figure class="diagram"><button aria-label="Open diagram full screen: llama.cpp's web UI (figure from the book)" class="open" data-src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch6/llama_cpp_ui.png" data-title="llama.cpp's web UI (figure from the book)" type="button"><img alt="Diagram: llama.cpp's web UI (figure from the book)" decoding="async" src="https://raw.githubusercontent.com/dvgodoy/FineTuningLLMs/main/images/ch6/llama_cpp_ui.png"/><span class="hint">Open full screen</span></button></figure></div></details>
+
+
+<h3 id="book-finetuning-common-errors-and-their-fixes">Common errors and their fixes</h3>
+<p><strong>Scenario.</strong> The book has a whole troubleshooting chapter, and its notebooks warn about several breaking changes in the libraries. These are the errors they cover, with the fix for each.</p>
+<p><strong>Going deeper, by topic.</strong></p>
+<div class="acc-region"><div class="acc-tools"><button data-acc="open" type="button">Expand all</button><button data-acc="close" type="button">Collapse all</button></div><details class="acc"><summary><span class="acc-num">1</span><span class="acc-title">ValueError: Please specify target_modules in peft_config</span></summary><div class="acc-body">the installed <mark class="kw">PEFT</mark> doesn't know the architecture yet. List the <mark class="kw-act">quantized</mark> Linear layers yourself (for Phi-3: <code>qkv_proj</code>, <code>o_proj</code>, <code>gate_up_proj</code>, <code>down_proj</code>).</div></details><details class="acc"><summary><span class="acc-num">2</span><span class="acc-title">AttributeError: 'Parameter' object has no attribute 'SCB'</span></summary><div class="acc-body">a custom <code>llm_int8_skip_modules</code> list left out the tied <code>lm_head</code>. Add it.</div></details><details class="acc"><summary><span class="acc-num">3</span><span class="acc-title">The model never stops generating</span></summary><div class="acc-body">EOS is used as PAD, so it got masked in the labels. Set PAD to UNK, or to a new special token, and keep EOS unique. Right padding without packing does the same thing.</div></details><details class="acc"><summary><span class="acc-num">4</span><span class="acc-title">The chat template isn't applied</span></summary><div class="acc-body">recent trl ignores it for prompt/completion datasets. Convert them to conversational <code>messages</code>.</div></details><details class="acc"><summary><span class="acc-num">5</span><span class="acc-title">Adapters don't train</span></summary><div class="acc-body">trl before 0.23.1 froze adapters you had already attached. Upgrade, or pass the base model plus <code>peft_config</code>.</div></details><details class="acc"><summary><span class="acc-num">6</span><span class="acc-title">Flash Attention 2 errors on load or in training</span></summary><div class="acc-body">check that the weights are 16-bit, the GPU is Ampere or newer, and that you're using mixed precision if you loaded in FP32.</div></details><details class="acc"><summary><span class="acc-num">7</span><span class="acc-title">Exceptions from gradient checkpointing in newer PyTorch</span></summary><div class="acc-body">pass <code>gradient_checkpointing_kwargs={"use_reentrant": False}</code>.</div></details><details class="acc"><summary><span class="acc-num">8</span><span class="acc-title">max_seq_length rejected</span></summary><div class="acc-body">trl 0.20 renamed it to <code>max_length</code>.</div></details></div></div>
+    </div>
+    <aside class="companion" aria-label="Reading progress and key terms"></aside>
+  </div>
+</article>
+    <footer>
+      <p>Notes on <a href="https://github.com/dvgodoy/FineTuningLLMs">A Hands-On Guide to Fine-Tuning LLMs with PyTorch and Hugging Face</a> by Daniel Voigt Godoy. Book figures are linked from its repository (MIT licence).</p>
+    </footer>
+  </main>
+</div>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vt">
+  <div class="vbar">
+    <span class="vt" id="vt"></span>
+    <button type="button" id="zout" aria-label="Zoom out">−</button>
+    <button type="button" id="zin" aria-label="Zoom in">+</button>
+    <button type="button" id="zfit">Fit</button>
+    <button type="button" id="z100">100%</button>
+    <a id="vraw" href="#" target="_blank" rel="noopener">Open SVG</a>
+    <button type="button" id="vclose">Close (Esc)</button>
+  </div>
+  <div class="stage" id="stage"><img id="vimg" alt=""></div>
+  <div class="vhelp">Scroll or pinch to zoom · drag to pan · double-click to zoom in</div>
+</div>
+
+<script>
+// Accordions: expand / collapse all, and open the right item when a link points inside one.
+document.addEventListener("click", function (e) {
+  var b = e.target.closest(".acc-tools button");
+  if (!b) return;
+  var open = b.getAttribute("data-acc") === "open";
+  b.closest(".acc-region").querySelectorAll("details.acc").forEach(function (d) { d.open = open; });
+});
+function openToHash() {
+  if (!location.hash) return;
+  var el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!el) return;
+  var d = el.closest("details.acc"), changed = false;
+  while (d) { if (!d.open) { d.open = true; changed = true; } d = d.parentElement && d.parentElement.closest("details.acc"); }
+  if (changed) setTimeout(function () { el.scrollIntoView({block: "start"}); }, 0);
+}
+window.addEventListener("hashchange", openToHash);
+window.addEventListener("load", openToHash);
+
+(function () {
+  var viewer = document.getElementById('viewer'), stage = document.getElementById('stage'),
+      img = document.getElementById('vimg'), vt = document.getElementById('vt'), raw = document.getElementById('vraw');
+  var s = 1, x = 0, y = 0, lastFocus = null, pts = new Map(), pinch = null;
+
+  function apply() {
+    var n = natural();
+    img.style.width = (n.w * s) + 'px'; img.style.height = (n.h * s) + 'px';
+    img.style.left = x + 'px'; img.style.top = y + 'px';
+  }
+  var nat = null;
+  function natural() { return nat || { w: img.naturalWidth || 1600, h: img.naturalHeight || 900 }; }
+  function fit() {
+    var n = natural(), r = stage.getBoundingClientRect();
+    s = Math.min(r.width / n.w, r.height / n.h) * 0.98;
+    x = (r.width - n.w * s) / 2; y = (r.height - n.h * s) / 2; apply();
+  }
+  function zoomAt(f, cx, cy) {
+    var ns = Math.min(12, Math.max(0.05, s * f));
+    x = cx - (cx - x) * (ns / s); y = cy - (cy - y) * (ns / s); s = ns; apply();
+  }
+  function center(f) { var r = stage.getBoundingClientRect(); zoomAt(f, r.width / 2, r.height / 2); }
+
+  function open(src, title, btn) {
+    lastFocus = btn; vt.textContent = title; raw.href = src;
+    viewer.classList.add('on'); document.body.style.overflow = 'hidden';
+    nat = null; img.style.width = ''; img.style.height = '';
+    img.onload = function () {
+      nat = { w: img.naturalWidth || 1600, h: img.naturalHeight || 900 };
+      fit();
+      if (s < 1) { var r = stage.getBoundingClientRect(); s = 1; x = 16; y = Math.max(16, (r.height - nat.h) / 2); apply(); }
+    };
+    img.src = src; if (img.complete && img.naturalWidth) img.onload();
+    document.getElementById('vclose').focus();
+  }
+  function close() {
+    viewer.classList.remove('on'); document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  }
+
+  document.querySelectorAll('.diagram .open').forEach(function (b) {
+    b.addEventListener('click', function () { open(b.dataset.src, b.dataset.title, b); });
+  });
+  document.getElementById('vclose').addEventListener('click', close);
+  document.getElementById('zin').addEventListener('click', function () { center(1.4); });
+  document.getElementById('zout').addEventListener('click', function () { center(1 / 1.4); });
+  document.getElementById('zfit').addEventListener('click', fit);
+  document.getElementById('z100').addEventListener('click', function () {
+    var r = stage.getBoundingClientRect(); zoomAt(1 / s, r.width / 2, r.height / 2);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!viewer.classList.contains('on')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === '+' || e.key === '=') center(1.25);
+    else if (e.key === '-') center(0.8);
+    else if (e.key === '0') fit();
+  });
+  stage.addEventListener('wheel', function (e) {
+    e.preventDefault(); var r = stage.getBoundingClientRect();
+    zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  stage.addEventListener('dblclick', function (e) {
+    var r = stage.getBoundingClientRect(); zoomAt(1.8, e.clientX - r.left, e.clientY - r.top);
+  });
+  stage.addEventListener('pointerdown', function (e) {
+    stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    stage.classList.add('drag');
+    if (pts.size === 2) { var a = Array.from(pts.values()); pinch = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (!pts.has(e.pointerId)) return;
+    var p = pts.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && pinch) {
+      var a = Array.from(pts.values()), d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), r = stage.getBoundingClientRect();
+      zoomAt(d / pinch, (a[0].x + a[1].x) / 2 - r.left, (a[0].y + a[1].y) / 2 - r.top); pinch = d;
+    } else if (pts.size === 1) { x += dx; y += dy; apply(); }
+  });
+  function up(e) { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) stage.classList.remove('drag'); }
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  window.addEventListener('resize', function () { if (viewer.classList.contains('on')) fit(); });
+
+
+  // Inline diagrams: real size (readable 12px text) unless the diagram is narrower than the column.
+  function sizeInline(im) {
+    var w = im.naturalWidth, box = im.parentElement.clientWidth - 28;
+    if (!w) return;
+    im.style.width = (w > box ? w : Math.min(w * 1.25, box)) + 'px';
+    var note = im.parentElement.parentElement.querySelector('.scrollnote');
+    if (w > box && !note) {
+      note = document.createElement('span'); note.className = 'scrollnote';
+      note.textContent = 'Wide diagram: scroll sideways, or open full screen to zoom.';
+      im.parentElement.parentElement.appendChild(note);
+    }
+  }
+  document.querySelectorAll('.diagram img').forEach(function (im) {
+    if (im.complete) sizeInline(im); else im.addEventListener('load', function () { sizeInline(im); });
+  });
+  // Pictures change the page height as they load; land on the linked section again once they're in.
+  window.addEventListener('load', function () {
+    if (!location.hash) return;
+    var el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el) el.scrollIntoView({block: 'start', behavior: 'instant'});
+  });
+
+  // Keep the current page visible in the index rail.
+  var cur = document.querySelector('.rail a.current');
+  if (cur && cur.scrollIntoView) cur.scrollIntoView({block: 'center'});
+})();
+</script>
+<script>
+// Reading companion: builds itself from the page. Sections light up as you reach them, and every key term
+// you read past flies from the text into the "Picked up" list.
+(function () {
+  var aside = document.querySelector('.companion'), prose = document.querySelector('.read-main .prose');
+  if (!aside || !prose) return;
+  var wide = window.matchMedia('(min-width: 1360px)'), still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var heads = [].slice.call(prose.querySelectorAll('h3[id], h4[id]'));
+  var marks = [].slice.call(prose.querySelectorAll('mark.kw, mark.kw-act, mark.kw-tool'));
+  if (heads.length < 3 && marks.length < 6) { aside.remove(); return; }
+  var page = location.href.split('#')[0];
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function go(target, e) {
+    if (e) e.preventDefault();
+    var d = target.closest('details.acc');
+    while (d) { d.open = true; d = d.parentElement && d.parentElement.closest('details.acc'); }
+    target.scrollIntoView({ block: target.matches('mark') ? 'center' : 'start', behavior: still.matches ? 'auto' : 'smooth' });
+    if (target.id) history.replaceState(null, '', page + '#' + target.id);
+    return target;
+  }
+
+  // sections: every h3 with the h4s under it
+  var secs = [];
+  heads.forEach(function (h) {
+    if (h.tagName === 'H3' || !secs.length) secs.push({ h: h, subs: [] });
+    else secs[secs.length - 1].subs.push(h);
+  });
+
+  // key terms: one per word family, in reading order (same grouping as the build's highlighter)
+  function norm(w) { w = w.toLowerCase().trim(); return w.length > 4 ? w.replace(/(?:ations?|ions?|ings?|e[sd]|s|e)$/, '') : w; }
+  var terms = [], byKey = {};
+  marks.forEach(function (m) {
+    var k = norm(m.textContent);
+    if (!byKey[k]) {
+      byKey[k] = { text: m.textContent.trim(), marks: [], got: false,
+                   kind: m.classList.contains('kw-act') ? 'act' : m.classList.contains('kw-tool') ? 'tool' : 'idea' };
+      terms.push(byKey[k]);
+    }
+    byKey[k].marks.push(m);
+  });
+
+  // panel
+  var box = el('div', 'cmp');
+  var head = el('div', 'cmp-card cmp-reveal'); head.style.setProperty('--k', 0);
+  head.appendChild(el('p', 'cmp-label', 'Your progress'));
+  var meter = el('div', 'cmp-meter'), fill = el('span'); meter.appendChild(fill); head.appendChild(meter);
+  var stats = el('p', 'cmp-stats'), pctEl = el('b', null, '0%'), leftEl = el('span');
+  stats.appendChild(pctEl); stats.appendChild(document.createTextNode(' read · ')); stats.appendChild(leftEl);
+  head.appendChild(stats); box.appendChild(head);
+
+  if (secs.length > 1) {
+    var map = el('nav', 'cmp-card cmp-map cmp-reveal'); map.style.setProperty('--k', 1);
+    map.setAttribute('aria-label', 'Sections');
+    map.appendChild(el('p', 'cmp-label', 'Sections'));
+    var ol = el('ol');
+    secs.forEach(function (s) {
+      s.li = el('li', 'cmp-sec');
+      var a = el('a', null, s.h.textContent); a.href = page + '#' + s.h.id;
+      a.addEventListener('click', function (e) { go(s.h, e); });
+      s.li.appendChild(a);
+      if (s.subs.length) {
+        var wrap = el('div', 'cmp-subwrap'), sub = el('ol', 'cmp-sub');
+        s.subEl = sub; s.links = [];
+        s.subs.forEach(function (h, k) {
+          var li = el('li'), b = el('a', null, h.textContent); li.style.setProperty('--k', k);
+          b.href = page + '#' + h.id; b.addEventListener('click', function (e) { go(h, e); });
+          li.appendChild(b); sub.appendChild(li); s.links.push(b);
+        });
+        wrap.appendChild(sub); s.li.appendChild(wrap);
+      }
+      ol.appendChild(s.li);
+    });
+    map.appendChild(ol); box.appendChild(map);
+  }
+
+  var chips = null, countEl = null, empty = null, got = 0;
+  if (terms.length) {
+    var tb = el('section', 'cmp-card cmp-terms cmp-reveal'); tb.style.setProperty('--k', 2);
+    tb.setAttribute('aria-label', 'Key terms picked up');
+    var lab = el('p', 'cmp-label', 'Picked up'); countEl = el('span', 'cmp-count'); lab.appendChild(countEl); tb.appendChild(lab);
+    empty = el('p', 'cmp-empty', 'Key terms collect here as you read past them. Click one to jump back to it.');
+    tb.appendChild(empty);
+    chips = el('ul', 'cmp-chips'); chips.setAttribute('aria-live', 'polite'); tb.appendChild(chips);
+    var leg = el('p', 'cmp-legend');
+    [['act', 'actions'], ['', 'ideas'], ['tool', 'tools']].forEach(function (x) {
+      var s = el('span'); s.appendChild(el('i', x[0])); s.appendChild(document.createTextNode(x[1])); leg.appendChild(s);
+    });
+    tb.appendChild(leg); box.appendChild(tb);
+    countEl.textContent = '0 of ' + terms.length;
+  }
+  aside.appendChild(box);
+
+  var words = (prose.textContent.match(/\S+/g) || []).length;
+
+  function shown(n) { return n.getClientRects().length > 0; }
+  function collect(line, vh) {
+    if (!chips) return;
+    var batch = [];
+    terms.forEach(function (t) {
+      if (t.got) return;
+      for (var i = 0; i < t.marks.length; i++) {
+        var m = t.marks[i];
+        if (!shown(m)) continue;
+        var r = m.getBoundingClientRect();
+        if (r.top < line) { t.got = true; t.from = m; t.rect = r; batch.push(t); return; }
+      }
+    });
+    if (!batch.length) return;
+    got += batch.length;
+    countEl.textContent = got + ' of ' + terms.length;
+    if (empty) { empty.remove(); empty = null; }
+    var flights = 0;
+    batch.forEach(function (t, k) {
+      var li = el('li'), c = el('button', 'cmp-chip ' + (t.kind === 'idea' ? '' : t.kind), t.text);
+      c.type = 'button'; c.title = 'Jump to "' + t.text + '"';
+      c.addEventListener('click', function () {
+        var m = go(t.from); m.classList.remove('cmp-flash'); void m.offsetWidth; m.classList.add('cmp-flash');
+      });
+      li.appendChild(c); chips.appendChild(li);
+      var visible = t.rect.bottom > 0 && t.rect.top < vh;
+      if (still.matches || !visible || flights >= 6 || !wide.matches) { li.classList.add('pop'); return; }
+      flights++; li.classList.add('wait'); t.li = li; t.delay = flights * 90;
+    });
+    chips.scrollTop = chips.scrollHeight;
+    batch.forEach(function (t) {
+      if (!t.li) return;
+      var li = t.li, m = t.from, to = li.firstChild.getBoundingClientRect(), from = m.getBoundingClientRect();
+      var g = el('span', 'cmp-ghost ' + (t.kind === 'idea' ? '' : t.kind), t.text);
+      g.style.left = to.left + 'px'; g.style.top = to.top + 'px';
+      document.body.appendChild(g);
+      var dx = from.left - to.left, dy = from.top - to.top, mx = dx * 0.45, my = dy * 0.45 - 60;
+      m.classList.remove('cmp-absorb'); void m.offsetWidth; m.classList.add('cmp-absorb');
+      var anim = g.animate([
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)', opacity: 0 },
+        { transform: 'translate(' + dx + 'px,' + (dy - 6) + 'px) scale(1.08)', opacity: 1, offset: 0.15 },
+        { transform: 'translate(' + mx + 'px,' + my + 'px) scale(1.15)', opacity: 1, offset: 0.55 },
+        { transform: 'translate(0,0) scale(1)', opacity: 1 }
+      ], { duration: 900, delay: t.delay, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'both' });
+      function land() { g.remove(); li.classList.remove('wait'); li.classList.add('pop'); }
+      anim.onfinish = land; anim.oncancel = land;
+      delete t.li;
+    });
+  }
+
+  var queued = false, awake = false;
+  var ready = false;  // terms start flying once the panel has faded in
+  function wake() {
+    if (awake) return;
+    awake = true; aside.classList.add('awake');
+    setTimeout(function () { ready = true; soon(); }, still.matches ? 0 : 650);
+  }
+  function update() {
+    queued = false;
+    if (!wide.matches) return;
+    var vh = window.innerHeight, line = vh * 0.32;
+    var pr = prose.getBoundingClientRect();
+    var p = Math.min(1, Math.max(0, (line - pr.top) / Math.max(1, pr.height)));
+    if (window.scrollY + vh >= document.documentElement.scrollHeight - 4) p = 1;
+    fill.style.transform = 'scaleX(' + p + ')';
+    pctEl.textContent = Math.round(p * 100) + '%';
+    var mins = Math.ceil(words * (1 - p) / 230);
+    leftEl.textContent = p >= 1 ? 'finished' : (mins <= 1 ? 'about a minute left' : 'about ' + mins + ' min left');
+
+    if (secs.length > 1) {
+      var tops = secs.map(function (s) { return s.h.getBoundingClientRect().top; });
+      var cur = -1;
+      tops.forEach(function (t, i) { if (t < line) cur = i; });
+      secs.forEach(function (s, i) {
+        var end = i + 1 < secs.length ? tops[i + 1] : pr.bottom;
+        var sp = i < cur ? 1 : i > cur ? 0 : Math.min(1, Math.max(0, (line - tops[i]) / Math.max(1, end - tops[i])));
+        s.li.style.setProperty('--p', sp.toFixed(3));
+        s.li.classList.toggle('done', i < cur);
+        s.li.classList.toggle('current', i === cur);
+        s.li.classList.toggle('seen', i <= cur + 1);
+        if (!s.links) return;
+        var here = -1;
+        s.subs.forEach(function (h, k) { if (shown(h) && h.getBoundingClientRect().top < line) here = k; });
+        s.links.forEach(function (a, k) { a.classList.toggle('done', k < here); a.classList.toggle('here', k === here); });
+        if (i === cur && here >= 0 && s.here !== here) {
+          s.here = here;
+          var a = s.links[here], sub = s.subEl;
+          if (a.offsetTop < sub.scrollTop || a.offsetTop + a.offsetHeight > sub.scrollTop + sub.clientHeight)
+            sub.scrollTo({ top: a.offsetTop - sub.clientHeight / 3, behavior: still.matches ? 'auto' : 'smooth' });
+        }
+      });
+    }
+    if (ready) collect(vh * 0.62, vh);
+  }
+  function soon() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+  window.addEventListener('scroll', function () { wake(); soon(); }, { passive: true });
+  window.addEventListener('resize', soon);
+  document.addEventListener('toggle', soon, true);
+  if (wide.addEventListener) wide.addEventListener('change', soon);
+  // the panel arrives on the first scroll; if the reader lands mid-page or just waits, it arrives anyway
+  if (window.scrollY > 40 || location.hash) setTimeout(function () { wake(); soon(); }, 300);
+  setTimeout(function () { wake(); soon(); }, 2500);
+  soon();
+})();
+</script>
+
+</body>
+</html>

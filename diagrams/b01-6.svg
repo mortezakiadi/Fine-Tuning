@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260px" height="560px" viewBox="0 0 1260 560" style="background:#ffffff"><title>LoRA: freeze W, train a thin detour B·A next to it</title><defs><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#059669"/></marker><marker id="a-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#dc2626"/></marker><marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker></defs><rect width="1260" height="560" fill="#ffffff"/>
+<text x="630.0" y="34" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a" xml:space="preserve">LoRA: freeze W, train a thin detour B·A next to it</text>
+<rect x="60" y="90" width="220" height="220" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+<text x="170" y="195" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff" xml:space="preserve">W  (frozen)</text>
+<text x="170" y="218" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ffffff" xml:space="preserve">1024 x 1024</text>
+<text x="170" y="335" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">1,048,576 weights</text>
+<text x="320" y="205" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#1e293b" xml:space="preserve">+</text>
+<text x="380" y="205" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1e293b" xml:space="preserve">α/r ·</text>
+<rect x="430" y="90" width="30" height="220" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<text x="445" y="335" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#1e293b" xml:space="preserve">B 1024x8</text>
+<text x="475" y="205" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b" xml:space="preserve">@</text>
+<rect x="495" y="185" width="220" height="30" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<text x="605.0" y="204.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#ffffff" xml:space="preserve">A  8 x 1024</text>
+<text x="605" y="335" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">2 x 8,192 = 16,384 trainable (1.6%)</text>
+<text x="380" y="390" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="700" fill="#0f172a" xml:space="preserve">output = X·Wᵀ + (α / r) · (X·Aᵀ)·Bᵀ</text>
+<text x="60" y="425" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">B·A has rank r, so it is a cheap low-rank correction to W.</text>
+<text x="60" y="447" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Two forward passes, one through W and one through A then B, summed.</text>
+<text x="60" y="469" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">B starts at zero, so training starts from the original model.</text>
+<text x="60" y="491" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">alpha is usually 2 x r; the ratio scales the detour's output.</text>
+<rect x="780" y="60" width="450" height="470" rx="14" fill="#ecfdf5" fill-opacity="0.6" stroke="#059669" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="794" y="84" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#065f46" xml:space="preserve">MY ADAPTER, COUNTED (PHI-3, R = 8)</text>
+<text x="800" y="110" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">module</text>
+<text x="950" y="110" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">in → out</text>
+<text x="1210" y="110" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">r·(in+out)</text>
+<text x="800" y="140" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">qkv_proj</text>
+<text x="950" y="140" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">3072 → 9216</text>
+<text x="1210" y="140" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">98,304</text>
+<text x="800" y="170" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">o_proj</text>
+<text x="950" y="170" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">3072 → 3072</text>
+<text x="1210" y="170" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">49,152</text>
+<text x="800" y="200" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">gate_up_proj</text>
+<text x="950" y="200" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">3072 → 16384</text>
+<text x="1210" y="200" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">155,648</text>
+<text x="800" y="230" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">down_proj</text>
+<text x="950" y="230" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">8192 → 3072</text>
+<text x="1210" y="230" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">90,112</text>
+<text x="800" y="260" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">per block</text>
+<text x="950" y="260" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve"></text>
+<text x="1210" y="260" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">393,216</text>
+<text x="800" y="290" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">x 32 blocks</text>
+<text x="950" y="290" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve"></text>
+<text x="1210" y="290" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">12,582,912</text>
+<text x="800" y="345" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">12.58M params x 4 bytes = 50.3 MB, which matches</text>
+<text x="800" y="371" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">the 50.4 MB adapter file on the Hub.</text>
+<text x="800" y="397" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">12.58M / 3.8B = 0.33% of the model is trainable.</text>
+<text x="800" y="423" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">prepare_model_for_kbit_training() first freezes</text>
+<text x="800" y="449" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">everything, casts non-quantized layers to FP32</text>
+<text x="800" y="475" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">(+30% footprint) and turns on gradient checkpointing.</text>
+</svg>

@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260px" height="520px" viewBox="0 0 1260 520" style="background:#ffffff"><title>Eager attention vs. Flash Attention 2 and SDPA</title><defs><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#059669"/></marker><marker id="a-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#dc2626"/></marker><marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker></defs><rect width="1260" height="520" fill="#ffffff"/>
+<text x="630.0" y="34" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a" xml:space="preserve">Eager attention vs. Flash Attention 2 and SDPA</text>
+<rect x="30" y="60" width="590" height="260" rx="14" fill="#fef2f2" fill-opacity="0.6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="44" y="84" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b" xml:space="preserve">EAGER: WRITES THE FULL SCORE MATRIX</text>
+<rect x="60" y="100" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="82" y="100" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="104" y="100" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="126" y="100" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="148" y="100" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="170" y="100" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="192" y="100" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="214" y="100" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="60" y="122" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="82" y="122" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="104" y="122" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="126" y="122" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="148" y="122" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="170" y="122" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="192" y="122" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="214" y="122" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="60" y="144" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="82" y="144" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="104" y="144" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="126" y="144" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="148" y="144" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="170" y="144" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="192" y="144" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="214" y="144" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="60" y="166" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="82" y="166" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="104" y="166" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="126" y="166" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="148" y="166" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="170" y="166" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="192" y="166" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="214" y="166" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="60" y="188" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="82" y="188" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="104" y="188" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="126" y="188" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="148" y="188" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="170" y="188" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="192" y="188" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="214" y="188" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="60" y="210" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="82" y="210" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="104" y="210" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="126" y="210" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="148" y="210" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="170" y="210" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="192" y="210" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="214" y="210" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="60" y="232" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="82" y="232" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="104" y="232" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="126" y="232" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="148" y="232" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="170" y="232" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="192" y="232" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="214" y="232" width="22" height="22" fill="#fecaca" stroke="#ffffff" stroke-width="1"/>
+<rect x="60" y="254" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="82" y="254" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="104" y="254" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="126" y="254" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="148" y="254" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="170" y="254" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="192" y="254" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<rect x="214" y="254" width="22" height="22" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<text x="260" y="115" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Q·Kᵀ → L x L scores per head, stored in</text>
+<text x="260" y="139" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">GPU memory, then softmax, then x V.</text>
+<text x="260" y="163" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Each step reads and writes that matrix.</text>
+<text x="260" y="187" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Memory grows with L².</text>
+<text x="260" y="211" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Doubling the sequence quadruples it.</text>
+<rect x="640" y="60" width="590" height="260" rx="14" fill="#ecfdf5" fill-opacity="0.6" stroke="#059669" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="654" y="84" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#065f46" xml:space="preserve">FLASH / SDPA: NEVER STORES THE FULL MATRIX</text>
+<rect x="670" y="100" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="692" y="100" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="714" y="100" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="736" y="100" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="758" y="100" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="780" y="100" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="802" y="100" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="824" y="100" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="670" y="122" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="692" y="122" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="714" y="122" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="736" y="122" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="758" y="122" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="780" y="122" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="802" y="122" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="824" y="122" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="670" y="144" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="692" y="144" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="714" y="144" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="736" y="144" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="758" y="144" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="780" y="144" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="802" y="144" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="824" y="144" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="670" y="166" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="692" y="166" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="714" y="166" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="736" y="166" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="758" y="166" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="780" y="166" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="802" y="166" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="824" y="166" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="670" y="188" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="692" y="188" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="714" y="188" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="736" y="188" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="758" y="188" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="780" y="188" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="802" y="188" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="824" y="188" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="670" y="210" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="692" y="210" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="714" y="210" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="736" y="210" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="758" y="210" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="780" y="210" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="802" y="210" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="824" y="210" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="670" y="232" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="692" y="232" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="714" y="232" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="736" y="232" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="758" y="232" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="780" y="232" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="802" y="232" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="824" y="232" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="670" y="254" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="692" y="254" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="714" y="254" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="736" y="254" width="22" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="758" y="254" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="780" y="254" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="802" y="254" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<rect x="824" y="254" width="22" height="22" fill="#d1fae5" stroke="#ffffff" stroke-width="1"/>
+<text x="870" y="115" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Computes attention in blocks and never</text>
+<text x="870" y="139" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">keeps the whole L x L matrix in memory.</text>
+<text x="870" y="163" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Same result; in the memory formula the</text>
+<text x="870" y="187" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">L² term drops out (β = 0).</text>
+<text x="870" y="211" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">SDPA: built into PyTorch.</text>
+<rect x="30" y="340" width="1200" height="150" rx="14" fill="#f8fafc" fill-opacity="0.6" stroke="#64748b" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="44" y="364" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b" xml:space="preserve">HOW I CHOOSE (ATTN_IMPLEMENTATION=...)</text>
+<text x="48" y="385" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">"sdpa": the default choice; no extra install.</text>
+<text x="48" y="411" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">"flash_attention_2": a little faster, but needs the flash-attn package, NVCC, an Ampere/Ada/Hopper GPU, and 16-bit weights</text>
+<text x="48" y="437" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">   (load in BF16/FP16 or quantized). Loading in FP32 then requires fp16 or bf16 mixed precision in the trainer, or it errors at runtime.</text>
+<text x="48" y="463" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Full BF16 training can stall because small updates round away; an optimizer with stochastic rounding (torchao's AdamW) fixes that.</text>
+</svg>

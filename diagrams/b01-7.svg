@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260px" height="600px" viewBox="0 0 1260 600" style="background:#ffffff"><title>Formatting: the model learns the shape of the conversation, special tokens included</title><defs><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#059669"/></marker><marker id="a-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#dc2626"/></marker><marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker></defs><rect width="1260" height="600" fill="#ffffff"/>
+<text x="630.0" y="34" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a" xml:space="preserve">Formatting: the model learns the shape of the conversation, special tokens included</text>
+<rect x="30" y="60" width="380" height="230" rx="14" fill="#f8fafc" fill-opacity="0.6" stroke="#64748b" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="44" y="84" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b" xml:space="preserve">DATASET ROW (CONVERSATIONAL)</text>
+<text x="48" y="105" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">{"messages": [</text>
+<text x="48" y="129" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">  {"role": "user",</text>
+<text x="48" y="153" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">   "content": "The Force is strong</text>
+<text x="48" y="177" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">               in you!"},</text>
+<text x="48" y="201" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">  {"role": "assistant",</text>
+<text x="48" y="225" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">   "content": "Strong in you, the</text>
+<text x="48" y="249" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">               Force is. Yesss."}]}</text>
+<line x1="412" y1="175" x2="468" y2="175" stroke="#334155" stroke-width="2" marker-end="url(#a-flow)"/>
+<text x="440" y="305" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="1" font-weight="400" fill="#1e293b" xml:space="preserve"></text>
+<rect x="470" y="60" width="760" height="230" rx="14" fill="#eff6ff" fill-opacity="0.6" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="484" y="84" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a" xml:space="preserve">APPLY_CHAT_TEMPLATE() WITH THE PHI-3 TEMPLATE</text>
+<rect x="490" y="90" width="88" height="30" rx="6" fill="#2563eb" fill-opacity="0.9" stroke="#2563eb" stroke-width="1.5"/>
+<text x="534.0" y="110" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|user|&gt;</text>
+<rect x="586" y="90" width="259" height="30" rx="6" fill="#ffffff" fill-opacity="1" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="715.5" y="110" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">The Force is strong in you!</text>
+<rect x="853" y="90" width="79" height="30" rx="6" fill="#2563eb" fill-opacity="0.9" stroke="#2563eb" stroke-width="1.5"/>
+<text x="892.5" y="110" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|end|&gt;</text>
+<rect x="940" y="90" width="133" height="30" rx="6" fill="#7c3aed" fill-opacity="0.9" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1006.5" y="110" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|assistant|&gt;</text>
+<rect x="490" y="134" width="331" height="30" rx="6" fill="#ffffff" fill-opacity="1" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="655.5" y="154" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Strong in you, the Force is. Yesss.</text>
+<rect x="829" y="134" width="79" height="30" rx="6" fill="#2563eb" fill-opacity="0.9" stroke="#2563eb" stroke-width="1.5"/>
+<text x="868.5" y="154" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|end|&gt;</text>
+<rect x="916" y="134" width="133" height="30" rx="6" fill="#dc2626" fill-opacity="0.9" stroke="#dc2626" stroke-width="1.5"/>
+<text x="982.5" y="154" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|endoftext|&gt;</text>
+<text x="490" y="225" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">At query time add_generation_prompt=True ends the text with &lt;|assistant|&gt;,</text>
+<text x="490" y="246" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">the cue that it is the model's turn. It writes until it predicts the end token.</text>
+<rect x="30" y="310" width="590" height="260" rx="14" fill="#fffbeb" fill-opacity="0.6" stroke="#d97706" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="44" y="334" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e" xml:space="preserve">THREE WAYS TO FEED THE SFTTRAINER</text>
+<text x="48" y="355" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">1. Conversational dataset + tokenizer with a chat template:</text>
+<text x="48" y="381" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">   nothing else to do (the prompt/completion format no</text>
+<text x="48" y="407" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">   longer gets the template applied in recent trl).</text>
+<text x="48" y="433" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">2. Your own formatting_func: must handle batches;</text>
+<text x="48" y="459" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">   append EOS yourself if the template doesn't.</text>
+<text x="48" y="485" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">3. Pre-formatted text column via dataset_text_field.</text>
+<text x="48" y="511" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Custom template? Prefer ChatML, and make the</text>
+<text x="48" y="537" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">response marker one special token, not plain words.</text>
+<rect x="640" y="310" width="590" height="260" rx="14" fill="#fef2f2" fill-opacity="0.6" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="654" y="334" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b" xml:space="preserve">TOKENIZER RULES THAT BIT ME</text>
+<text x="658" y="355" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">EOS marks the end and nothing else. If PAD = EOS, the</text>
+<text x="658" y="381" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">collator masks EOS in the labels and the model never</text>
+<text x="658" y="407" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">learns to stop. Phi-3 fix: PAD = UNK.</text>
+<text x="658" y="433" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Never leave PAD undefined: libraries fall back to EOS.</text>
+<text x="658" y="459" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Pad generative models on the left, unless packing.</text>
+<text x="658" y="485" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">The embedding matrix has spare rows beyond the</text>
+<text x="658" y="511" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">vocabulary (sizes are multiples of a power of two):</text>
+<text x="658" y="537" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">new tokens can use them without resizing.</text>
+</svg>

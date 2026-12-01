@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260px" height="560px" viewBox="0 0 1260 560" style="background:#ffffff"><title>Quantization: store a bin index instead of the number</title><defs><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#059669"/></marker><marker id="a-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#dc2626"/></marker><marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker></defs><rect width="1260" height="560" fill="#ffffff"/>
+<text x="630.0" y="34" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a" xml:space="preserve">Quantization: store a bin index instead of the number</text>
+<rect x="30" y="60" width="600" height="260" rx="14" fill="#eff6ff" fill-opacity="0.6" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="44" y="84" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a" xml:space="preserve">THE IDEA, WITH 2 BITS (4 BINS)</text>
+<line x1="70" y1="150" x2="590" y2="150" stroke="#334155" stroke-width="2"/>
+<line x1="70.0" y1="138" x2="70.0" y2="162" stroke="#334155" stroke-width="2"/>
+<line x1="200.0" y1="138" x2="200.0" y2="162" stroke="#334155" stroke-width="2"/>
+<line x1="330.0" y1="138" x2="330.0" y2="162" stroke="#334155" stroke-width="2"/>
+<line x1="460.0" y1="138" x2="460.0" y2="162" stroke="#334155" stroke-width="2"/>
+<line x1="590.0" y1="138" x2="590.0" y2="162" stroke="#334155" stroke-width="2"/>
+<text x="135.0" y="130" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a" xml:space="preserve">bin 0</text>
+<text x="265.0" y="130" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a" xml:space="preserve">bin 1</text>
+<text x="395.0" y="130" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a" xml:space="preserve">bin 2</text>
+<text x="525.0" y="130" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a" xml:space="preserve">bin 3</text>
+<text x="70" y="182" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1e293b" xml:space="preserve">min</text>
+<text x="590" y="182" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1e293b" xml:space="preserve">max</text>
+<text x="50" y="225" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">bins = 2^bits.  Store only the index (0..3), the bin width and the first bin.</text>
+<text x="50" y="247" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">approx value = index x bin_width + first_bin</text>
+<text x="50" y="269" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">More bits → smaller error: the book measures the RMSE for 2, 4, 8, 16 bits.</text>
+<text x="50" y="291" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Real LLM weights sit in a narrow range with a few outliers.</text>
+<rect x="650" y="60" width="580" height="260" rx="14" fill="#ecfdf5" fill-opacity="0.6" stroke="#059669" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="664" y="84" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#065f46" xml:space="preserve">FP4 VS. NF4 LEVELS (ILLUSTRATIVE SPACING)</text>
+<text x="670" y="125" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">FP4</text>
+<circle cx="960.0" cy="120" r="5" fill="#2563eb"/>
+<circle cx="979.1" cy="120" r="5" fill="#2563eb"/>
+<circle cx="940.9" cy="120" r="5" fill="#2563eb"/>
+<circle cx="998.4" cy="120" r="5" fill="#2563eb"/>
+<circle cx="921.6" cy="120" r="5" fill="#2563eb"/>
+<circle cx="1017.5" cy="120" r="5" fill="#2563eb"/>
+<circle cx="902.5" cy="120" r="5" fill="#2563eb"/>
+<circle cx="1036.6" cy="120" r="5" fill="#2563eb"/>
+<circle cx="883.4" cy="120" r="5" fill="#2563eb"/>
+<circle cx="1075.0" cy="120" r="5" fill="#2563eb"/>
+<circle cx="845.0" cy="120" r="5" fill="#2563eb"/>
+<circle cx="1113.4" cy="120" r="5" fill="#2563eb"/>
+<circle cx="806.6" cy="120" r="5" fill="#2563eb"/>
+<circle cx="1190.0" cy="120" r="5" fill="#2563eb"/>
+<circle cx="730.0" cy="120" r="5" fill="#2563eb"/>
+<text x="670" y="185" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">NF4</text>
+<circle cx="730.0" cy="180" r="5" fill="#059669"/>
+<circle cx="768.7" cy="180" r="5" fill="#059669"/>
+<circle cx="800.5" cy="180" r="5" fill="#059669"/>
+<circle cx="825.6" cy="180" r="5" fill="#059669"/>
+<circle cx="847.9" cy="180" r="5" fill="#059669"/>
+<circle cx="869.5" cy="180" r="5" fill="#059669"/>
+<circle cx="892.6" cy="180" r="5" fill="#059669"/>
+<circle cx="922.4" cy="180" r="5" fill="#059669"/>
+<circle cx="997.6" cy="180" r="5" fill="#059669"/>
+<circle cx="1027.4" cy="180" r="5" fill="#059669"/>
+<circle cx="1050.5" cy="180" r="5" fill="#059669"/>
+<circle cx="1072.1" cy="180" r="5" fill="#059669"/>
+<circle cx="1094.4" cy="180" r="5" fill="#059669"/>
+<circle cx="1119.5" cy="180" r="5" fill="#059669"/>
+<circle cx="1151.3" cy="180" r="5" fill="#059669"/>
+<circle cx="1190.0" cy="180" r="5" fill="#059669"/>
+<text x="670" y="230" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">NF4 gives each of its 16 levels an equal share of a</text>
+<text x="670" y="251" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">normal distribution, so levels crowd near zero, where</text>
+<text x="670" y="272" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">most weights are. Double (nested) quantization quantizes</text>
+<text x="670" y="293" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">again and saves about 0.4 bits per parameter.</text>
+<rect x="30" y="340" width="1200" height="190" rx="14" fill="#fffbeb" fill-opacity="0.6" stroke="#d97706" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="44" y="364" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e" xml:space="preserve">WHAT BITSANDBYTES DOES TO A MODEL</text>
+<text x="48" y="385" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">8-bit (LLM.int8): outlier features are multiplied in 16-bit, everything else in 8-bit, then the two results are combined.</text>
+<text x="48" y="411" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">4-bit (QLoRA): weights stored as NF4 or FP4; each matmul dequantizes them to bnb_4bit_compute_dtype (FP32 &gt; BF16 &gt; FP16 for quality).</text>
+<text x="48" y="437" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Only the Linear layers inside the decoder blocks are replaced. In 8-bit, tied layers, the last layer and lm_head are skipped.</text>
+<text x="48" y="463" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Non-quantized layers drop to FP16 unless you pass torch_dtype. A custom llm_int8_skip_modules must also list a tied layer such as lm_head,</text>
+<text x="48" y="489" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">or loading fails with  AttributeError: 'Parameter' object has no attribute 'SCB'.</text>
+</svg>

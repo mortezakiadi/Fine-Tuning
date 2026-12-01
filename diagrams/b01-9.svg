@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260px" height="600px" viewBox="0 0 1260 600" style="background:#ffffff"><title>Training memory: five terms, and the trick that shrinks each one</title><defs><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#059669"/></marker><marker id="a-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#dc2626"/></marker><marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker></defs><rect width="1260" height="600" fill="#ffffff"/>
+<text x="630.0" y="34" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a" xml:space="preserve">Training memory: five terms, and the trick that shrinks each one</text>
+<rect x="60" y="80" width="200" height="60" fill="#64748b" stroke="#ffffff" stroke-width="1"/>
+<text x="160.0" y="106" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" xml:space="preserve">model</text>
+<text x="160.0" y="126" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">weights</text>
+<rect x="266" y="80" width="90" height="60" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="311.0" y="106" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" xml:space="preserve">batch</text>
+<text x="311.0" y="126" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">inputs</text>
+<rect x="362" y="80" width="260" height="60" fill="#d97706" stroke="#ffffff" stroke-width="1"/>
+<text x="492.0" y="106" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" xml:space="preserve">activations</text>
+<text x="492.0" y="126" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">kept for backward</text>
+<rect x="628" y="80" width="160" height="60" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+<text x="708.0" y="106" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" xml:space="preserve">gradients</text>
+<text x="708.0" y="126" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">one per trainable weight</text>
+<rect x="794" y="80" width="220" height="60" fill="#dc2626" stroke="#ffffff" stroke-width="1"/>
+<text x="904.0" y="106" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" xml:space="preserve">optimizer</text>
+<text x="904.0" y="126" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">Adam: 2 states per weight</text>
+<text x="160" y="170" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#065f46" xml:space="preserve">quantization (4-bit)</text>
+<text x="310" y="170" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#065f46" xml:space="preserve">gradient accumulation</text>
+<text x="480" y="170" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#065f46" xml:space="preserve">gradient checkpointing,</text>
+<text x="480" y="190" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#065f46" xml:space="preserve">Flash Attention / SDPA</text>
+<text x="760" y="170" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#065f46" xml:space="preserve">LoRA (fewer trainable)</text>
+<text x="980" y="170" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#065f46" xml:space="preserve">8-bit paged optimizer</text>
+<text x="630" y="230" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#0f172a" xml:space="preserve">memory_total = model + batch + activations + gradients + optimizer</text>
+<rect x="30" y="260" width="590" height="310" rx="14" fill="#eff6ff" fill-opacity="0.6" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="44" y="284" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a" xml:space="preserve">ACTIVATIONS: THE TERM THAT SURPRISES YOU</text>
+<text x="48" y="305" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">From Korthikanti et al. (2022), per block:</text>
+<text x="48" y="334" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">  eager:  34·h·b·s + 5·n_heads·b·s²</text>
+<text x="48" y="363" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">  flash:  34·h·b·s          (no s² term)</text>
+<text x="48" y="392" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Relative to model memory, with b = 1:</text>
+<text x="48" y="421" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">  ≈ [3·s/h + ½·n_heads·(s/h)²] · p_comp / p_model</text>
+<text x="48" y="450" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">So max_length, not model size, is what usually</text>
+<text x="48" y="479" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">causes out-of-memory. Pick the shortest one that</text>
+<text x="48" y="508" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">fits your data: 64 tokens was enough for Yoda.</text>
+<rect x="640" y="260" width="590" height="310" rx="14" fill="#f5f3ff" fill-opacity="0.6" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="654" y="284" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#4c1d95" xml:space="preserve">KNOBS IN SFTCONFIG</text>
+<text x="658" y="305" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">effective batch = per-device batch x accumulation steps</text>
+<text x="658" y="334" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">gradient_checkpointing=True (use_reentrant=False):</text>
+<text x="658" y="363" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">  recompute activations in backward, trade compute for RAM</text>
+<text x="658" y="392" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">auto_find_batch_size=True: halve the batch on OOM</text>
+<text x="658" y="421" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">optim='paged_adamw_8bit': helps little once LoRA is on,</text>
+<text x="658" y="450" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">  since only 0.33% of weights have optimizer state</text>
+<text x="658" y="479" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">bf16 / fp16: mixed precision, only one of them, only if</text>
+<text x="658" y="508" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">  the GPU supports it. Mine ran with both off.</text>
+</svg>

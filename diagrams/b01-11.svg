@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260px" height="540px" viewBox="0 0 1260 540" style="background:#ffffff"><title>Deploying it locally: from adapter to a GGUF file served by Ollama or llama.cpp</title><defs><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#059669"/></marker><marker id="a-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#dc2626"/></marker><marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker></defs><rect width="1260" height="540" fill="#ffffff"/>
+<text x="630.0" y="34" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a" xml:space="preserve">Deploying it locally: from adapter to a GGUF file served by Ollama or llama.cpp</text>
+<rect x="30" y="80" width="210" height="100" rx="8" fill="#ffffff" fill-opacity="1" stroke="#059669" stroke-width="1.8"/>
+<text x="135.0" y="108.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#065f46" xml:space="preserve">Adapter</text>
+<text x="135.0" y="128.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">50 MB safetensors</text>
+<text x="135.0" y="146.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">+ base model id</text>
+<line x1="242" y1="130" x2="275" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#a-flow)"/>
+<rect x="277" y="80" width="210" height="100" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2563eb" stroke-width="1.8"/>
+<text x="382.0" y="108.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a" xml:space="preserve">Merged model</text>
+<text x="382.0" y="128.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">merge_and_unload()</text>
+<text x="382.0" y="146.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">16-bit, ~7.3 GB</text>
+<line x1="489" y1="130" x2="522" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#a-flow)"/>
+<rect x="524" y="80" width="210" height="100" rx="8" fill="#ffffff" fill-opacity="1" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="629.0" y="108.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#4c1d95" xml:space="preserve">GGUF f16</text>
+<text x="629.0" y="128.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">convert_hf_to_gguf.py</text>
+<text x="629.0" y="146.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">or GGUF My Repo</text>
+<line x1="736" y1="130" x2="769" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#a-flow)"/>
+<rect x="771" y="80" width="210" height="100" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d97706" stroke-width="1.8"/>
+<text x="876.0" y="108.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#92400e" xml:space="preserve">GGUF Q4_K_M</text>
+<text x="876.0" y="128.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">llama.cpp quantize</text>
+<text x="876.0" y="146.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">~2.2 GB, runs on CPU</text>
+<line x1="983" y1="130" x2="1016" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#a-flow)"/>
+<rect x="1018" y="80" width="210" height="100" rx="8" fill="#ffffff" fill-opacity="1" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1123.0" y="108.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#134e4a" xml:space="preserve">Serve</text>
+<text x="1123.0" y="128.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Ollama or</text>
+<text x="1123.0" y="146.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">llama.cpp server</text>
+<line x1="135" y1="182" x2="1092" y2="182" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a-muted)"/>
+<text x="610" y="205" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" xml:space="preserve" font-style="italic">or keep it separate: convert_lora_to_gguf.py → adapter.gguf, loaded with ADAPTER on top of a stock phi3:mini</text>
+<rect x="30" y="230" width="590" height="280" rx="14" fill="#eff6ff" fill-opacity="0.6" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="44" y="254" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a" xml:space="preserve">OLLAMA MODELFILE</text>
+<text x="48" y="275" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">FROM phi3:mini</text>
+<text x="48" y="299" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">ADAPTER ./adapter.gguf</text>
+<text x="48" y="323" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">TEMPLATE "{{ if .System }}&lt;|system|&gt;...</text>
+<text x="48" y="347" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">  &lt;|user|&gt;{{ .Prompt }}&lt;|end|&gt;</text>
+<text x="48" y="371" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">  &lt;|assistant|&gt;{{ .Response }}&lt;|end|&gt;"</text>
+<text x="48" y="395" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">PARAMETER stop &lt;|end|&gt;</text>
+<text x="48" y="419" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">PARAMETER stop &lt;|user|&gt;</text>
+<text x="48" y="443" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">PARAMETER stop &lt;|assistant|&gt;</text>
+<text x="48" y="490" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#475569" xml:space="preserve" font-style="italic">ollama create my-yoda -f Modelfile   ·   pinned Ollama 0.9.6 for adapters</text>
+<rect x="640" y="230" width="590" height="280" rx="14" fill="#fffbeb" fill-opacity="0.6" stroke="#d97706" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="654" y="254" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e" xml:space="preserve">WHAT TO REMEMBER</text>
+<text x="658" y="275" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Merge before serving: one matmul per layer, not two.</text>
+<text x="658" y="301" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">The template in the Modelfile must match training,</text>
+<text x="658" y="327" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">and the stop tokens must include &lt;|end|&gt;, or the</text>
+<text x="658" y="353" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">model keeps talking.</text>
+<text x="658" y="379" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">The book's Unsloth run: 7,288 MB f16 → 2,211 MB Q4_K_M.</text>
+<text x="658" y="405" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">llama.cpp gives a web UI (temperature and other</text>
+<text x="658" y="431" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">sampling settings) and a REST API: POST /completion</text>
+<text x="658" y="457" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">with prompt and n_predict.</text>
+</svg>

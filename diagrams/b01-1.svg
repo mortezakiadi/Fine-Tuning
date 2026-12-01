@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260px" height="470px" viewBox="0 0 1260 470" style="background:#ffffff"><title>My Yoda adapter: five steps from a 3.8B model to a 50 MB file on the Hub</title><defs><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#059669"/></marker><marker id="a-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#dc2626"/></marker><marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker></defs><rect width="1260" height="470" fill="#ffffff"/>
+<text x="630.0" y="34" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a" xml:space="preserve">My Yoda adapter: five steps from a 3.8B model to a 50 MB file on the Hub</text>
+<rect x="30" y="80" width="220" height="170" rx="8" fill="#ffffff" fill-opacity="1" stroke="#2563eb" stroke-width="1.8"/>
+<text x="140.0" y="125.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a" xml:space="preserve">1. Load quantized</text>
+<text x="140.0" y="145.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Phi-3 Mini 4K Instruct</text>
+<text x="140.0" y="163.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">3.8B parameters</text>
+<text x="140.0" y="181.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">NF4 + double quant</text>
+<text x="140.0" y="199.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">~2 GB on the GPU</text>
+<line x1="252" y1="165" x2="270" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#a-flow)"/>
+<rect x="272" y="80" width="220" height="170" rx="8" fill="#ffffff" fill-opacity="1" stroke="#059669" stroke-width="1.8"/>
+<text x="382.0" y="125.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#065f46" xml:space="preserve">2. Attach LoRA</text>
+<text x="382.0" y="145.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">r = 8, alpha = 16</text>
+<text x="382.0" y="163.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">dropout 0.05</text>
+<text x="382.0" y="181.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">4 target modules</text>
+<text x="382.0" y="199.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">12.6M trainable (0.33%)</text>
+<line x1="494" y1="165" x2="512" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#a-flow)"/>
+<rect x="514" y="80" width="220" height="170" rx="8" fill="#ffffff" fill-opacity="1" stroke="#d97706" stroke-width="1.8"/>
+<text x="624.0" y="125.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#92400e" xml:space="preserve">3. Format data</text>
+<text x="624.0" y="145.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">dvgodoy/yoda_sentences</text>
+<text x="624.0" y="163.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">720 sentence pairs</text>
+<text x="624.0" y="181.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">conversational messages</text>
+<text x="624.0" y="199.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Phi-3 chat template</text>
+<line x1="736" y1="165" x2="754" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#a-flow)"/>
+<rect x="756" y="80" width="220" height="170" rx="8" fill="#ffffff" fill-opacity="1" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="866.0" y="125.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#4c1d95" xml:space="preserve">4. Train (SFT)</text>
+<text x="866.0" y="145.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">max_length 64, packed</text>
+<text x="866.0" y="163.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">lr 3e-4, 10 epochs</text>
+<text x="866.0" y="181.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">batch 16, auto-halving</text>
+<text x="866.0" y="199.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">paged 8-bit AdamW</text>
+<line x1="978" y1="165" x2="996" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#a-flow)"/>
+<rect x="998" y="80" width="220" height="170" rx="8" fill="#ffffff" fill-opacity="1" stroke="#0d9488" stroke-width="1.8"/>
+<text x="1108.0" y="125.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#134e4a" xml:space="preserve">5. Save and push</text>
+<text x="1108.0" y="145.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">adapter_model.safetensors</text>
+<text x="1108.0" y="163.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">50.4 MB</text>
+<text x="1108.0" y="181.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">+ tokenizer files</text>
+<text x="1108.0" y="199.0" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">push_to_hub()</text>
+<rect x="30" y="280" width="1200" height="160" rx="14" fill="#f8fafc" fill-opacity="0.6" stroke="#64748b" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="44" y="304" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b" xml:space="preserve">WHY EACH STEP IS THERE</text>
+<text x="48" y="330" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">1. Full precision would need about 15 GB just for the weights (3.8B x 4 bytes). 4-bit weights fit a small GPU, but quantized layers are frozen.</text>
+<text x="48" y="351" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">2. Adapters are small regular Linear layers next to the frozen ones. Only they get gradients and optimizer state.</text>
+<text x="48" y="372" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">3. The model only learns a behaviour if every example is wrapped in the same special tokens it will see when I query it.</text>
+<text x="48" y="393" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">4. Gradient checkpointing, packing, a short max_length and an 8-bit optimizer keep the whole run inside one consumer GPU.</text>
+<text x="48" y="414" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">5. What ships is the adapter, not the model: anyone loads Phi-3 and puts my 50 MB on top.</text>
+</svg>

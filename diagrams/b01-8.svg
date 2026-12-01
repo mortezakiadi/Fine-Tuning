@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260px" height="600px" viewBox="0 0 1260 600" style="background:#ffffff"><title>Labels, collators and packing: what the loss actually sees</title><defs><marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#059669"/></marker><marker id="a-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#dc2626"/></marker><marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker><marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker><marker id="a-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker></defs><rect width="1260" height="600" fill="#ffffff"/>
+<text x="630.0" y="34" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a" xml:space="preserve">Labels, collators and packing: what the loss actually sees</text>
+<text x="30" y="90" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">input_ids</text>
+<rect x="190" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="232.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|user|&gt;</text>
+<rect x="274" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="316.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">The</text>
+<rect x="358" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="400.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">Force</text>
+<rect x="442" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="484.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">is</text>
+<rect x="526" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="568.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">strong</text>
+<rect x="610" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="652.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|end|&gt;</text>
+<rect x="694" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="736.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|assistant|&gt;</text>
+<rect x="778" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="820.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">Strong</text>
+<rect x="862" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="904.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">the</text>
+<rect x="946" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="988.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">Force</text>
+<rect x="1030" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="1072.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">is</text>
+<rect x="1114" y="70" width="84" height="30" fill="#334155" stroke="#ffffff" stroke-width="1"/>
+<text x="1156.0" y="89.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|end|&gt;</text>
+<text x="30" y="136" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">LM collator</text>
+<rect x="190" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="232.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|user|&gt;</text>
+<rect x="274" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="316.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">The</text>
+<rect x="358" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="400.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">Force</text>
+<rect x="442" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="484.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">is</text>
+<rect x="526" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="568.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">strong</text>
+<rect x="610" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="652.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|end|&gt;</text>
+<rect x="694" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="736.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|assistant|&gt;</text>
+<rect x="778" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="820.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">Strong</text>
+<rect x="862" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="904.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">the</text>
+<rect x="946" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="988.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">Force</text>
+<rect x="1030" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="1072.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">is</text>
+<rect x="1114" y="116" width="84" height="30" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<text x="1156.0" y="135.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|end|&gt;</text>
+<text x="30" y="182" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">completion-only</text>
+<rect x="190" y="162" width="84" height="30" fill="#e2e8f0" stroke="#ffffff" stroke-width="1"/>
+<text x="232.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" xml:space="preserve">-100</text>
+<rect x="274" y="162" width="84" height="30" fill="#e2e8f0" stroke="#ffffff" stroke-width="1"/>
+<text x="316.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" xml:space="preserve">-100</text>
+<rect x="358" y="162" width="84" height="30" fill="#e2e8f0" stroke="#ffffff" stroke-width="1"/>
+<text x="400.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" xml:space="preserve">-100</text>
+<rect x="442" y="162" width="84" height="30" fill="#e2e8f0" stroke="#ffffff" stroke-width="1"/>
+<text x="484.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" xml:space="preserve">-100</text>
+<rect x="526" y="162" width="84" height="30" fill="#e2e8f0" stroke="#ffffff" stroke-width="1"/>
+<text x="568.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" xml:space="preserve">-100</text>
+<rect x="610" y="162" width="84" height="30" fill="#e2e8f0" stroke="#ffffff" stroke-width="1"/>
+<text x="652.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" xml:space="preserve">-100</text>
+<rect x="694" y="162" width="84" height="30" fill="#e2e8f0" stroke="#ffffff" stroke-width="1"/>
+<text x="736.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" xml:space="preserve">-100</text>
+<rect x="778" y="162" width="84" height="30" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+<text x="820.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">Strong</text>
+<rect x="862" y="162" width="84" height="30" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+<text x="904.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">the</text>
+<rect x="946" y="162" width="84" height="30" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+<text x="988.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">Force</text>
+<rect x="1030" y="162" width="84" height="30" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+<text x="1072.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">is</text>
+<rect x="1114" y="162" width="84" height="30" fill="#7c3aed" stroke="#ffffff" stroke-width="1"/>
+<text x="1156.0" y="181.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#ffffff" xml:space="preserve">&lt;|end|&gt;</text>
+<text x="30" y="230" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">DataCollatorForLanguageModeling (the default) copies input_ids into labels. Labels are NOT shifted: the model shifts them by one inside forward().</text>
+<text x="30" y="252" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Completion-only training sets prompt tokens to -100 so the loss ignores them. Multi-turn chats need both the user and assistant markers.</text>
+<text x="30" y="274" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Newer trl does this with completion_only_loss / assistant_only_loss. Before training I always decode one batch's labels to check them.</text>
+<rect x="30" y="310" width="590" height="260" rx="14" fill="#eff6ff" fill-opacity="0.6" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="44" y="334" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a" xml:space="preserve">PADDING VS. PACKING (MAX_LENGTH 64)</text>
+<text x="48" y="360" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">padded</text>
+<rect x="130" y="372" width="140" height="22" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<rect x="270" y="372" width="308" height="22" fill="#e2e8f0" stroke="#ffffff" stroke-width="1"/>
+<text x="424.0" y="387.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#64748b" xml:space="preserve">PAD</text>
+<rect x="130" y="400" width="238" height="22" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<rect x="368" y="400" width="210" height="22" fill="#e2e8f0" stroke="#ffffff" stroke-width="1"/>
+<text x="473.0" y="415.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#64748b" xml:space="preserve">PAD</text>
+<rect x="130" y="428" width="112" height="22" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<rect x="242" y="428" width="336" height="22" fill="#e2e8f0" stroke="#ffffff" stroke-width="1"/>
+<text x="410.0" y="443.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#64748b" xml:space="preserve">PAD</text>
+<text x="48" y="480" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e293b" xml:space="preserve">packed</text>
+<rect x="130" y="470" width="140" height="22" fill="#2563eb" stroke="#ffffff" stroke-width="1"/>
+<rect x="270" y="470" width="238" height="22" fill="#059669" stroke="#ffffff" stroke-width="1"/>
+<rect x="508" y="470" width="70" height="22" fill="#d97706" stroke="#ffffff" stroke-width="1"/>
+<text x="48" y="525" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Concatenate, then cut into equal 64-token packs: no padding.</text>
+<text x="48" y="545" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">packing_strategy='wrapped' matches the book's original behaviour.</text>
+<rect x="640" y="310" width="590" height="260" rx="14" fill="#ecfdf5" fill-opacity="0.6" stroke="#059669" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="654" y="334" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#065f46" xml:space="preserve">PACKING WITHOUT CROSSING EXAMPLES</text>
+<text x="658" y="360" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Plain packing lets one example attend to the previous</text>
+<text x="658" y="383" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">one in the same pack.</text>
+<text x="658" y="406" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">DataCollatorWithFlattening (or padding_free=True on</text>
+<text x="658" y="429" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">the completion-only collator) packs in the collator</text>
+<text x="658" y="452" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">and resets position_ids at every example boundary.</text>
+<text x="658" y="475" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">With Flash Attention 2, models such as Llama, Phi,</text>
+<text x="658" y="498" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Mistral and Gemma use those boundaries.</text>
+<text x="658" y="521" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">Then set packing=False: trainer packing and a packing</text>
+<text x="658" y="544" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#1e293b" xml:space="preserve">collator are not used together.</text>
+</svg>
